@@ -8,6 +8,7 @@ from models.product import Product
 from models.team_member import TeamMember
 from models.blog_post import BlogPost
 from models.job_posting import JobPosting
+from core.job_window import is_job_live
 from models.country_showcase import CountryShowcase
 from models.media_asset import MediaAsset
 from models.site_settings import SiteSettings
@@ -51,7 +52,8 @@ def get_blog_posts(db: Session = Depends(get_db)):
 
 @router.get("/jobs", response_model=list[JobPostingOut])
 def get_jobs(db: Session = Depends(get_db)):
-    return db.query(JobPosting).all()
+    # Only roles inside their open/close window reach the public site.
+    return [j for j in db.query(JobPosting).all() if is_job_live(j)]
 
 
 @router.get("/country-showcases", response_model=list[CountryShowcaseOut])

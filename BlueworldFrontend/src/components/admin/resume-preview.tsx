@@ -82,14 +82,14 @@ export function ResumePreview({ applicationId, filename }: { applicationId: stri
     );
   }
   if (state.kind === "pdf") {
-    return <iframe src={state.url} title="Resume" className="h-full min-h-[60vh] w-full rounded-lg border border-border bg-white" />;
+    return <iframe src={state.url} title="Resume" className="h-full min-h-[60dvh] w-full rounded-lg border border-border bg-white" />;
   }
   return (
     <iframe
       title="Resume"
       sandbox=""
       srcDoc={`<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#e5e7eb}.docx-wrapper{padding:12px!important}</style></head><body>${state.html}</body></html>`}
-      className="h-full min-h-[60vh] w-full rounded-lg border border-border bg-white"
+      className="h-full min-h-[60dvh] w-full rounded-lg border border-border bg-white"
     />
   );
 }

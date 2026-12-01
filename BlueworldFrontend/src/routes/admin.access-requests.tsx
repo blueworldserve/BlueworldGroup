@@ -163,15 +163,15 @@ function AccessRequestsPage() {
             ) : (
               <div className="mt-4 space-y-3">
                 {pending.map((r) => (
-                  <div key={r.id} className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
-                    <div>
+                  <div key={r.id} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
                       <p className="font-semibold text-primary-deep">{r.fullName || r.email}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="break-all text-xs text-muted-foreground">
                         {r.email}, requested{" "}
                         <span className="font-semibold">{r.isSuperuser ? "Master Key" : r.role}</span>
                       </p>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 [&>button]:min-h-11 max-sm:[&>button]:flex-1">
                       <button
                         disabled={busyId === r.id}
                         onClick={() => void decide(r.id, true)}
@@ -205,9 +205,9 @@ function AccessRequestsPage() {
                   return (
                     <div
                       key={u.id}
-                      className={`flex items-center justify-between rounded-xl border border-border bg-card p-4 ${locked ? "opacity-60" : ""}`}
+                      className={`flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between ${locked ? "opacity-60" : ""}`}
                     >
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-semibold text-primary-deep">
                           {u.fullName || u.email}
                           {isSelf && <span className="ml-2 text-xs font-normal text-muted-foreground">(you)</span>}
@@ -215,7 +215,7 @@ function AccessRequestsPage() {
                             <span className="ml-2 text-xs font-normal text-muted-foreground">(superuser)</span>
                           )}
                         </p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="break-all text-xs text-muted-foreground">
                           {u.email} -{" "}
                           {u.isSuperuser || isSelf ? (
                             <span className="font-semibold">{u.isSuperuser ? "Master Key" : u.role}</span>
@@ -228,7 +228,7 @@ function AccessRequestsPage() {
                           </span>
                         </p>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2 [&>button]:min-h-11 max-sm:[&>button]:flex-1">
                         {u.status === "active" ? (
                           <button
                             disabled={busyId === u.id || locked}

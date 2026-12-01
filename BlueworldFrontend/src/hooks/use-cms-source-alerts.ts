@@ -29,7 +29,7 @@ function markWarned() {
 
 const COLLECTION_LABELS: Record<CollectionKey, string> = {
   heroSlides: "Hero Slides",
-  businessUnits: "Business Units",
+  businessUnits: "Brands",
   products: "Products",
   teamMembers: "Team",
   blogPosts: "Blog Posts",

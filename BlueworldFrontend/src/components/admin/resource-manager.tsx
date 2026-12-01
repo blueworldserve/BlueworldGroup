@@ -14,7 +14,7 @@ import { CountryField } from "@/components/admin/country-field"
 
 
 
-export type FieldType = "text" | "textarea" | "number" | "select" | "multiselect" | "date" | "image" | "video" | "boolean" | "list" | "country" | "link";
+export type FieldType = "text" | "textarea" | "number" | "select" | "multiselect" | "date" | "datetime" | "image" | "video" | "boolean" | "list" | "country" | "link";
 
 export interface FieldConfig<T> {
   name: keyof T & string;
@@ -23,6 +23,8 @@ export interface FieldConfig<T> {
   options?: readonly string[];
     help?: string;
   rows?: number;
+  /** For "datetime" fields: the time shown when the saved value is a date only (e.g. "23:59" for a closing date). */
+  defaultTime?: string;
   /**
    * Conditionally show this field. Evaluated against the in-progress form
    * state (not the original record), so it reacts live as other fields change.
@@ -155,7 +157,7 @@ export function ResourceManager<T extends Row>({
                           setPendingDelete(item);
                         }}
                         hidden={!canDelete}
-                        className="gridh-9 w-9 place-items-center rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10"
+                        className="grid h-9 w-9 place-items-center rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

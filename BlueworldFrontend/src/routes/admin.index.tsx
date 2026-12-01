@@ -1,3 +1,4 @@
+import { jobState } from "@/lib/job-window";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { useCmsState } from "@/lib/cms-store";
@@ -21,11 +22,11 @@ function AdminDashboard() {
 
   const stats = [
     { label: "Hero slides", value: cms.heroSlides.length, to: "/admin/hero-slides" },
-    { label: "Business units", value: cms.businessUnits.length, to: "/admin/business-units" },
+    { label: "Brands", value: cms.businessUnits.length, to: "/admin/business-units" },
     { label: "Products", value: cms.products.length, to: "/admin/products" },
     { label: "Team members", value: cms.teamMembers.length, to: "/admin/team" },
     { label: "Blog posts", value: cms.blogPosts.length, to: "/admin/blog" },
-    { label: "Open roles", value: cms.jobPostings.length, to: "/admin/jobs" },
+    { label: "Open roles", value: cms.jobPostings.filter((j) => jobState(j) === "open").length, to: "/admin/jobs" },
     { label: "Media assets", value: cms.mediaLibrary.length, to: "/admin/media" },
   ] as const;
 

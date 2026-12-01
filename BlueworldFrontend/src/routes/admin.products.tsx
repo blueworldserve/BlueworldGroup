@@ -455,7 +455,7 @@ function ProductDialog({
 
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block text-sm">
-                <span className={labelClass}>Business unit</span>
+                <span className={labelClass}>Brand</span>
                 <select value={unit} onChange={(e) => setUnit(e.target.value)} className={inputClass}>
                   {unitOptions.map((u) => (
                     <option key={u.value} value={u.value}>

@@ -41,7 +41,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   {
     id: "slide-3",
     image: "hero.products",
-    eyebrow: "Five brands, one house",
+    eyebrow: "Our brands, one house",
     title: "Vivon. BlueCrystal. Blow Right. BlueFragrance.",
     subtitle:
       "A multi-brand portfolio covering face, body, children, hygiene, hair and fine fragrance, from one manufacturing floor.",
@@ -474,6 +474,8 @@ export const JOB_POSTINGS: JobPosting[] = [
 export const SITE_SETTINGS: SiteSettings = {
   companyName: "Blueworld Cosmetics Limited",
   tagline: "God Is Our Strength",
+  foundedYear: "2014",
+  staffCount: "500+",
   addressLines: ["24 Oba Akran Avenue", "Ikeja Industrial Estate", "Lagos, Nigeria"],
   phones: ["+234 803 000 0000", "+234 701 000 0000"],
   emails: ["hello@blueworldcosmetics.org", "careers@blueworldcosmetics.org"],

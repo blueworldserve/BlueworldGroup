@@ -59,7 +59,7 @@ function sinceFor(range: Range): string {
 const fmtDuration = (s: number) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`);
 const fmtDay = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
-/** "/business/vivon" -> "Business · Vivon", "/" -> "Home" */
+/** "/business/vivon" -> "Business · Vivon", "/" -> "Home" (URLs keep /business so old links work) */
 function prettyPath(path: string): string {
   if (path === "/") return "Home";
   return path

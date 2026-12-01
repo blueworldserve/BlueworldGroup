@@ -9,10 +9,10 @@ import { stripMarkup } from "@/components/site/rich-text";
 export const Route = createFileRoute("/admin/business-units")({
   head: () => ({
     meta: [
-      { title: "Business Units | Blueworld CMS" },
+      { title: "Brands | Blueworld CMS" },
       { name: "description", content: "Manage the five Blueworld brand divisions." },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Business Units | Blueworld CMS" },
+      { property: "og:title", content: "Brands | Blueworld CMS" },
       { property: "og:description", content: "Manage brand divisions and their stories." },
     ],
   }),
@@ -63,12 +63,12 @@ function BusinessUnitsAdmin() {
 
   return (
     <AdminShell
-      title="Business Units"
-      description="Each division shown under the Business menu. Each brand has one cover photo here; individual product photos are managed under Products."
+      title="Brands"
+      description="Each division shown under the Brands menu. Each brand has one cover photo here; individual product photos are managed under Products."
     >
       <CatalogManager<BusinessUnit>
         items={units}
-        singular="Business unit"
+        singular="Brand"
         allLabel="All brands"
         groups={groups}
         fields={fields}

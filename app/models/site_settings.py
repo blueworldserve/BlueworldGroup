@@ -20,3 +20,5 @@ class SiteSettings(Base):
     map_embed_url: Mapped[str] = mapped_column(String, nullable=True)
     socials: Mapped[list] = mapped_column(JSON, default=list)
     footer_columns: Mapped[list] = mapped_column(JSON, default=list)
+    founded_year: Mapped[str] = mapped_column(String, nullable=True)
+    staff_count: Mapped[str] = mapped_column(String, nullable=True)

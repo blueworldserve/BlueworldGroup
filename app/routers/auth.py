@@ -1,5 +1,7 @@
 import uuid
+from datetime import datetime, timedelta, timezone
 from fastapi import Response, APIRouter, Depends, HTTPException, status, Request
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from core.audit import CRITICAL, record, record_safe
@@ -7,8 +9,9 @@ from core.deps import get_db, get_current_user, require_role
 from core.permissions import require_admin
 from core.security import verify_password, hash_password, create_access_token, create_refresh_token, decode_token
 from core.limiter import limiter, client_ip
-from core import config, login_guard
+from core import access_guard, config, login_guard
 from models.admin_user import AdminUser, AdminRole, AdminStatus
+from models.audit_log import AuditLog
 from schemas.auth import (
     LoginRequest, LoginResponse, AuthTokens, AdminUserOut,
     RefreshRequest, RequestAccessRequest, AccessDecision, RoleChange,
@@ -39,12 +42,13 @@ def _refresh_for_client(response: Response, refresh_token: str) -> str:
 
 
 @router.post("/login", response_model=LoginResponse)
-@limiter.limit("10/minute")
+@limiter.limit("10/minute;60/hour")
 def login(request: Request, response: Response, payload: LoginRequest, db: Session = Depends(get_db)):
     ip = client_ip(request)
     if login_guard.is_locked(ip, payload.email):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many failed attempts. Please wait 15 minutes and try again.")
-    user = db.query(AdminUser).filter(AdminUser.email == payload.email).first()
+    # Case-insensitive, so "Jane@x.com" and "jane@x.com" are the same account (and cannot dodge the lockout counter).
+    user = db.query(AdminUser).filter(func.lower(AdminUser.email) == str(payload.email).strip().lower()).first()
     password_ok = verify_password(payload.password, user.hashed_password if user else _DUMMY_HASH)
     if not user or not password_ok:
         login_guard.register_failure(ip, payload.email)
@@ -108,16 +112,46 @@ def me(current_user: AdminUser = Depends(get_current_user)):
     return current_user
 
 
-@router.post("/request-access", response_model=AdminUserOut, status_code=201)
-@limiter.limit("3/hour")
+_ACCESS_BLOCKED = (
+    "This email has already asked for access twice in the last 24 hours. "
+    "Please wait a day, or ask an admin to look at your earlier request."
+)
+
+
+@router.post("/request-access", status_code=201)
+@limiter.limit("3/hour;10/day")
 def request_access(request: Request, payload: RequestAccessRequest, db: Session = Depends(get_db)):
+    email = str(payload.email).strip().lower()
+    # Same answer in every "nothing was created" case below, so nobody can use this form to learn which emails are accounts.
+    done = {"ok": True}
+
+    if payload.website:  # honeypot filled in: a bot. Say thanks, store nothing.
+        return done
     if payload.requested_role == AdminRole.admin:
         raise HTTPException(400, "Cannot request admin role directly")
-    if db.query(AdminUser).filter(AdminUser.email == payload.email).first():
-        raise HTTPException(409, "An account with this email already exists")
+
+    # Each email gets TWO tries per 24 hours. Checked in memory (fast) and in the audit log (survives restarts).
+    since = datetime.now(timezone.utc) - timedelta(seconds=access_guard.WINDOW_SECONDS)
+    used = (
+        db.query(func.count(AuditLog.id))
+        .filter(AuditLog.action == "access_requested", func.lower(AuditLog.actor_email) == email, AuditLog.created_at >= since)
+        .scalar()
+    ) or 0
+    if used >= access_guard.MAX_PER_EMAIL or not access_guard.register_attempt(email):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, _ACCESS_BLOCKED)
+
+    # Hash first, always: "email already exists" must not answer faster than "new email".
+    hashed = hash_password(payload.password)
+
+    if db.query(AdminUser).filter(func.lower(AdminUser.email) == email).first():
+        return done
+    pending = db.query(func.count(AdminUser.id)).filter(AdminUser.status == AdminStatus.pending).scalar() or 0
+    if pending >= access_guard.MAX_PENDING:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many requests are waiting for review. Please try again later.")
+
     user = AdminUser(
-        email=payload.email,
-        hashed_password=hash_password(payload.password),
+        email=email,
+        hashed_password=hashed,
         full_name=payload.full_name,
         role=payload.requested_role,
         status=AdminStatus.pending,
@@ -128,8 +162,7 @@ def request_access(request: Request, payload: RequestAccessRequest, db: Session 
     record(db, request, None, category=CRITICAL, action="access_requested", resource="user", resource_id=user.id,
            summary=f"{user.email} requested {user.role.value} access", actor_email=user.email)
     db.commit()
-    db.refresh(user)
-    return user
+    return done
 
 
 @router.get("/access-requests", response_model=list[AdminUserOut])

@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { brandsPhrase } from "@/lib/brand-count";
+import { useEffect, useMemo, useState } from "react";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { AppLink } from "@/components/site/app-link";
 import { CmsImage } from "@/components/site/primitives";
@@ -7,12 +9,17 @@ import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { stripMarkup } from "@/components/site/rich-text";
 import { useBusinessUnits } from "@/hooks/use-cms";
+import { ENDPOINTS, apiFetch } from "@/lib/api";
+import { resolveImage } from "@/data/images";
+import type { CmsPage } from "@/lib/types";
 
 type NavChild = {
   label: string;
   to: string;
   description?: string | undefined;
   image?: string | undefined;
+  /** CMS page whose hero image and intro text this link previews in the mega menu. */
+  slug?: string | undefined;
 };
 
 type NavItem = {
@@ -20,26 +27,39 @@ type NavItem = {
   to: string;
   blurb?: string | undefined;
   children?: NavChild[] | undefined;
+  /** Mega menu wording, plus the CMS page (and built-in image) used when a link has no picture of its own. */
+  mega?: { eyebrow: string; title: string; cta: string; slug?: string; fallback?: string } | undefined;
 };
 
+/** Same query as usePage(), so the menu and the page itself share one cache entry. */
+const pageQuery = (slug: string) => ({
+  queryKey: ["cms", "page", slug],
+  queryFn: () => apiFetch<CmsPage>(`${ENDPOINTS.pages}/${slug}`),
+  staleTime: 5 * 60_000,
+  retry: 0,
+});
+
 /** Items listed here open the wide mega menu. Every other item with children gets a simple dropdown. */
-const MEGA_ITEMS = new Set(["Business"]);
+const MEGA_ITEMS = new Set(["Brands", "About Us", "Blog"]);
 
 export const NAV_ITEMS: NavItem[] = [
   { label: "Home", to: "/" },
   {
     label: "About Us",
     to: "/about",
+    blurb: "Who we are, what we stand for and the people who lead the house.",
+    mega: { eyebrow: "Our story", title: "About us", cta: "About Us", slug: "about", fallback: "about.story" },
     children: [
-      { label: "Who We Are", to: "/about/who-we-are" },
-      { label: "Vision & Mission", to: "/about/vision-mission" },
-      { label: "Leadership", to: "/about/leadership" },
+      { label: "Who We Are", to: "/about/who-we-are", slug: "about/who-we-are" },
+      { label: "Vision & Mission", to: "/about/vision-mission", slug: "about/vision-mission" },
+      { label: "Leadership", to: "/about/leadership", slug: "about/leadership" },
     ],
   },
   {
-    label: "Business",
+    label: "Brands",
     to: "/business",
-    blurb: "Five brands, one manufacturing house. Pick a brand to see what it makes.",
+    mega: { eyebrow: "Our house", title: "Our brands", cta: "View Brands" },
+    blurb: "One manufacturing house. Pick a brand to see what it makes.",
     children: [
       { label: "Vivon", to: "/business/vivon" },
       { label: "BlueCrystal", to: "/business/bluecrystal" },
@@ -53,6 +73,8 @@ export const NAV_ITEMS: NavItem[] = [
   {
     label: "Blog",
     to: "/blog",
+    blurb: "News from the company, and what our research team is learning.",
+    mega: { eyebrow: "Stories", title: "From the blog", cta: "Read the blog", slug: "blog", fallback: "blog.ingredients" },
     children: [
       { label: "Latest Posts", to: "/blog" },
       { label: "Company News", to: "/blog?category=Company+News" },
@@ -65,12 +87,13 @@ export const NAV_ITEMS: NavItem[] = [
 export function SiteHeader() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
-  // The Business menu follows the order set in Admin → Business Units.
+  // The Brands menu follows the order set in Admin → Brands, and its count comes from the same list.
   const units = useBusinessUnits();
   const navItems: NavItem[] = NAV_ITEMS.map((item) =>
-    item.label === "Business" && units.data && units.data.length > 0
+    item.label === "Brands" && units.data && units.data.length > 0
       ? {
           ...item,
+          blurb: `${brandsPhrase(units.data.length)}, one manufacturing house. Pick a brand to see what it makes.`,
           children: [...units.data]
             .sort((a, b) => a.order - b.order)
             .map((u) => ({
@@ -82,6 +105,36 @@ export function SiteHeader() {
         }
       : item,
   );
+
+  // Once the page has settled, quietly fetch the About and Blog page data and warm their hero
+  // images, so the menu preview appears instantly. Skipped on Data Saver and slow connections.
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn?.saveData || /2g/.test(conn?.effectiveType ?? "")) return;
+    let cancelled = false;
+    const run = async () => {
+      for (const it of NAV_ITEMS) {
+        if (!it.mega?.slug) continue;
+        const slugs = [it.mega.slug, ...(it.children ?? []).map((c) => c.slug ?? "")].filter(Boolean);
+        for (const slug of new Set(slugs)) {
+          if (cancelled) return;
+          try {
+            const page = await queryClient.fetchQuery(pageQuery(slug));
+            if (page.heroImage && !cancelled) new Image().src = resolveImage(page.heroImage);
+          } catch {
+            /* no CMS page yet: the built-in image is used */
+          }
+        }
+      }
+    };
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+    const id = window.setTimeout(() => (idle ? idle(() => void run()) : void run()), 3500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(id);
+    };
+  }, [queryClient]);
 
   const [openMobile, setOpenMobile] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<string | null>(null);
@@ -355,13 +408,13 @@ export function SiteHeader() {
                               className="overflow-hidden"
                             >
                               <div className="mb-3 ml-1 border-l-2 border-accent pl-4">
-                                {item.label === "Business" && (
+                                {item.label === "Brands" && (
                                   <AppLink
                                     href="/business"
                                     onClick={() => setOpenMobile(false)}
                                     className="block py-2.5 text-base font-bold text-accent"
                                   >
-                                    View Businesses
+                                    View Brands
                                   </AppLink>
                                 )}
                                 {item.children.map((child) => (
@@ -406,7 +459,7 @@ export function SiteHeader() {
 }
 
 /**
- * Mega menu (Business only): same width as the nav. Column 1 introduces the section,
+ * Mega menu (Brands, About Us, Blog): same width as the nav. Column 1 introduces the section,
  * columns 2 and 3 hold the links, column 4 previews whichever link is hovered or focused.
  */
 function MegaPanel({
@@ -420,7 +473,27 @@ function MegaPanel({
   onPreview: (to: string) => void;
   onNavigate: () => void;
 }) {
-  const children = item.children ?? [];
+  // Links without a picture of their own borrow the hero image and intro of their CMS page.
+  const slugs = [...new Set([item.mega?.slug, ...(item.children ?? []).map((c) => c.slug)].filter((x): x is string => !!x))];
+  const pages = useQueries({ queries: slugs.map(pageQuery) });
+  const pageOf = (slug?: string) => {
+    const i = slug ? slugs.indexOf(slug) : -1;
+    return i >= 0 ? pages[i]?.data : undefined;
+  };
+  const parentPage = pageOf(item.mega?.slug);
+  const children = useMemo(
+    () =>
+      (item.children ?? []).map((c) => {
+        const own = pageOf(c.slug);
+        return {
+          ...c,
+          image: c.image || own?.heroImage || parentPage?.heroImage || item.mega?.fallback,
+          description: c.description || (own?.description ? stripMarkup(own.description) : undefined),
+        };
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [item, pages],
+  );
   const half = Math.ceil(children.length / 2);
   const columns = [children.slice(0, half), children.slice(half)];
   const active = children.find((c) => c.to === previewTo) ?? children[0];
@@ -437,8 +510,8 @@ function MegaPanel({
       <div className="grid grid-cols-[1.1fr_1fr_1fr_1.2fr] gap-2 rounded-2xl border border-border/60 bg-background/80 p-2 shadow-lift backdrop-blur-2xl">
         <div className="flex flex-col justify-between p-4">
           <div>
-            <p className="text-[0.62rem] font-bold uppercase tracking-[0.24em] text-accent">{item.label}</p>
-            <h3 className="mt-2 font-display text-2xl font-bold leading-tight text-primary-deep">Our brands</h3>
+            <p className="text-[0.62rem] font-bold uppercase tracking-[0.24em] text-accent">{item.mega?.eyebrow ?? "Our house"}</p>
+            <h3 className="mt-2 font-display text-2xl font-bold leading-tight text-primary-deep">{item.mega?.title ?? "Our brands"}</h3>
             {item.blurb && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.blurb}</p>}
           </div>
           <AppLink
@@ -446,7 +519,7 @@ function MegaPanel({
             onClick={onNavigate}
             className="mt-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary-deep transition-colors hover:text-accent"
           >
-            View Businesses
+            {item.mega?.cta ?? "View Brands"}
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={3} />
           </AppLink>
         </div>
@@ -465,7 +538,7 @@ function MegaPanel({
                 >
                   <span className="block text-sm font-bold text-primary-deep">{child.label}</span>
                   {child.description && (
-                    <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{child.description}</span>
+                    <span className="mt-0.5 line-clamp-2 block text-xs leading-snug text-muted-foreground">{child.description}</span>
                   )}
                 </AppLink>
               </div>
@@ -486,14 +559,14 @@ function MegaPanel({
               >
                 <AppLink href={active.to} onClick={onNavigate} className="relative block h-full w-full">
                   {active.image ? (
-                    <CmsImage src={active.image} alt={active.label} className="h-full w-full object-cover" />
+                    <CmsImage src={active.image} alt={active.label} className="h-full w-full object-cover" eager />
                   ) : (
                     <div className="h-full w-full bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.14),transparent_60%)]" />
                   )}
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-4 text-white">
                     <p className="text-[0.6rem] font-bold uppercase tracking-[0.22em] text-accent">Highlighted</p>
                     <p className="mt-1 font-display text-lg font-bold leading-tight">{active.label}</p>
-                    {active.description && <p className="mt-1 text-xs text-white/80">{active.description}</p>}
+                    {active.description && <p className="mt-1 line-clamp-2 text-xs text-white/80">{active.description}</p>}
                   </div>
                 </AppLink>
               </motion.div>

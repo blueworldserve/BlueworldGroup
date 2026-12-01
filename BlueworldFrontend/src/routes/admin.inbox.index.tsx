@@ -274,7 +274,7 @@ function InboxPage() {
       </div>
 
       {tab === "messages" ? (
-        <div className="grid gap-5 lg:h-[calc(100vh-13rem)] lg:min-h-[32rem] lg:grid-cols-[minmax(320px,400px)_1fr]">
+        <div className="grid gap-5 lg:h-[calc(100dvh-13rem)] lg:min-h-[32rem] lg:grid-cols-[minmax(320px,400px)_1fr]">
           {/* ---------------------------- message list ---------------------------- */}
           <section
             className={cn(
@@ -517,17 +517,17 @@ function InboxPage() {
               <table className="w-full text-left text-sm">
                 <thead className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
                   <tr>
-                    <th className="px-5 py-3 font-bold">Email</th>
-                    <th className="px-5 py-3 font-bold">Subscribed</th>
-                    <th className="px-5 py-3 font-bold">Resend</th>
+                    <th className="px-3 py-3 sm:px-5 font-bold">Email</th>
+                    <th className="px-3 py-3 sm:px-5 font-bold">Subscribed</th>
+                    <th className="px-3 py-3 sm:px-5 font-bold">Resend</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {subscribers.map((s) => (
                     <tr key={s.id}>
-                      <td className="px-5 py-3 font-semibold text-primary-deep">{s.email}</td>
-                      <td className="px-5 py-3 text-muted-foreground">{fullWhen(s.createdAt)}</td>
-                      <td className="px-5 py-3">
+                      <td className="px-3 py-3 sm:px-5 break-all font-semibold text-primary-deep">{s.email}</td>
+                      <td className="px-3 py-3 sm:px-5 text-muted-foreground">{fullWhen(s.createdAt)}</td>
+                      <td className="px-3 py-3 sm:px-5">
                         {s.syncedAt ? (
                           <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.12em] text-emerald-600 dark:text-emerald-400">
                             Synced

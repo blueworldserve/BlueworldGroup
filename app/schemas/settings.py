@@ -26,6 +26,8 @@ class SiteSettingsOut(CamelModel):
     map_embed_url: str | None = None
     socials: list[SocialLink] = []
     footer_columns: list[FooterColumn] = []
+    founded_year: str | None = None
+    staff_count: str | None = None
 
 
 class SiteSettingsUpdate(SiteSettingsOut):

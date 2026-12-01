@@ -13,6 +13,7 @@ class AuditLogOut(CamelModel):
     resource_id: str | None = None
     summary: str
     actor_email: str | None = None
+    actor_name: str | None = None  # filled in when the entry is read, from the account's current name
     actor_role: str | None = None
     ip: str | None = None
     user_agent: str | None = None

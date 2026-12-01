@@ -67,7 +67,7 @@ function BusinessUnitPage() {
   return (
     <>
       <PageHero
-        eyebrow="Business"
+        eyebrow="Brands"
         title={unit.name}
         description={unit.tagline}
         image={unit.heroImage}

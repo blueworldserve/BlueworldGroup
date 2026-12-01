@@ -42,7 +42,7 @@ export const ADMIN_NAV = [
   { label: "Dashboard", to: "/admin", icon: LayoutDashboard },
   { label: "Inbox", to: "/admin/inbox", icon: Inbox },
   { label: "Hero Slides", to: "/admin/hero-slides", icon: Sparkles },
-  { label: "Business Units", to: "/admin/business-units", icon: Layers },
+  { label: "Brands", to: "/admin/business-units", icon: Layers },
   { label: "Pages", to: "/admin/pages", icon: FileText },
   { label: "Country Showcase", to: "/admin/country-showcase", icon: Globe2 },
   { label: "Products", to: "/admin/products", icon: Package },

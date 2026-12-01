@@ -5,6 +5,7 @@ import { CmsImage, LoadingBlock, Section, SectionHeading } from "@/components/si
 import { CmsPageHero } from "@/components/site/cms-page-hero";
 import { RichText, stripMarkup } from "@/components/site/rich-text";
 import { useBusinessUnits } from "@/hooks/use-cms";
+import { brandsPhrase } from "@/lib/brand-count";
 
 export const Route = createFileRoute("/business/")({
   head: () => ({
@@ -13,7 +14,7 @@ export const Route = createFileRoute("/business/")({
       {
         name: "description",
         content:
-          "Five brands under one Lagos manufacturing house: Vivon skincare, BlueCrystal hygiene, Blow Right haircare, BlueFragrance and Blueworld Cosmetics essentials.",
+          "Our brands under one Lagos manufacturing house: Vivon skincare, BlueCrystal hygiene, Blow Right haircare, BlueFragrance and Blueworld Cosmetics essentials.",
       },
       { property: "og:title", content: "Our Brands | Blueworld Cosmetics" },
       {
@@ -28,13 +29,14 @@ export const Route = createFileRoute("/business/")({
 function BusinessIndexPage() {
   const { data, isLoading } = useBusinessUnits();
   const units = [...(data ?? [])].sort((a, b) => a.order - b.order);
+  const heroTitle = units.length > 0 ? `${brandsPhrase(units.length)}, one factory floor` : "Our brands, one factory floor";
 
   return (
     <>
       <CmsPageHero
         slug="business"
-        eyebrow="Business"
-        title="Five brands, one factory floor"
+        eyebrow="Brands"
+        title={heroTitle}
         description="Each division owns its own chemistry, packaging and audience, all produced, tested and filled at our Obadore, Igando, Lagos manufacturing Company."
         image="hero.factory"
       />

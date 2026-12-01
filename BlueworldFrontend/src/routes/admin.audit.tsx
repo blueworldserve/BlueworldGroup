@@ -20,6 +20,7 @@ interface Entry {
   resource: string | null;
   summary: string;
   actorEmail: string | null;
+  actorName: string | null;
   actorRole: string | null;
   ip: string | null;
   details: Record<string, unknown> | null;
@@ -246,8 +247,8 @@ function AuditPage() {
                     <span className="w-12 shrink-0 pt-0.5 text-xs font-semibold tabular-nums text-muted-foreground">{timeOf(e.createdAt)}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{e.summary}</span>
-                      <span className="mt-0.5 block truncate text-xs text-foreground/60">
-                        {e.actorEmail ?? "unknown"} ({e.actorRole ?? "-"}) · {e.action}
+                      <span className="mt-0.5 block truncate text-xs text-foreground/60" title={e.actorEmail ?? undefined}>
+                        {e.actorName ?? e.actorEmail ?? "unknown"} ({e.actorRole ?? "-"}) · {e.action}
                         {e.resource ? ` · ${e.resource}` : ""}
                       </span>
                     </span>

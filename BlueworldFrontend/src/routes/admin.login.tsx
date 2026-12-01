@@ -63,10 +63,11 @@ function AdminLoginPage() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy) return; // a double tap must not send two sign-in attempts
     setError("");
     setBusy(true);
     try {
-            await login(email, password);
+            await login(email.trim(), password);
       // Fresh sign-in gets one fresh placeholder check.
       try {
         window.sessionStorage.removeItem(PLACEHOLDER_WARNED_KEY);
@@ -91,7 +92,7 @@ function AdminLoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4">
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-8">
       <div className="absolute inset-0 z-0" style={{ background: FALLBACK_GRADIENT }}>
         {bgImages.length > 0 && (
           <AnimatePresence mode="sync">
@@ -181,7 +182,7 @@ function AdminLoginPage() {
             borderRadius: "1.25rem",
             boxShadow: "0 25px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12)",
           }}
-          className="p-8 sm:p-10"
+          className="p-6 sm:p-10"
         >
           <div className="mb-8 text-center">
             <div
@@ -224,6 +225,9 @@ function AdminLoginPage() {
               <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "rgba(255,255,255,0.4)" }} />
               <input
                 type="email"
+                name="email"
+                autoComplete="username"
+                maxLength={254}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Admin Email"
@@ -239,6 +243,9 @@ function AdminLoginPage() {
               <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "rgba(255,255,255,0.4)" }} />
               <input
                 type={showPassword ? "text" : "password"}
+                name="password"
+                autoComplete="current-password"
+                maxLength={128}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password"

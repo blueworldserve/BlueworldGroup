@@ -225,8 +225,11 @@ export async function fetchAuthedBlob(path: string): Promise<Blob> {
 /** Turns any error thrown by submitForm into a short, human message. */
 export function formErrorMessage(err: unknown): string {
   if (err instanceof ApiError) {
-    if (err.status === 429) return "Too many attempts. Please wait a minute and try again.";
-    if (err.status === 400 || err.status === 409 || err.status === 413 || err.status === 415) {
+    if (err.status === 429) {
+      const said = (err.detail as { detail?: unknown } | null)?.detail; // our own limits explain themselves
+      return typeof said === "string" && said ? said : "Too many attempts. Please wait a minute and try again.";
+    }
+    if (err.status === 400 || err.status === 409 || err.status === 410 || err.status === 413 || err.status === 415) {
       // The server explains file problems in plain words ("larger than 5 MB…"), show those as they are.
       const message = (err.detail as { detail?: unknown } | null)?.detail;
       if (typeof message === "string" && message) return message;

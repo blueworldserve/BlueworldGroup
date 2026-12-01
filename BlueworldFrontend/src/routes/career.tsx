@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { UploadCloud } from "lucide-react";
@@ -8,6 +8,7 @@ import { useJobPostings } from "@/hooks/use-cms";
 import { ENDPOINTS, formErrorMessage, submitFormData } from "@/lib/api";
 import type { CareerApplication, JobPosting } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { closingInfo, jobState, useNow } from "@/lib/job-window";
 
 export const Route = createFileRoute("/career")({
   head: () => ({
@@ -37,7 +38,12 @@ const PERKS = [
 
 function CareerPage() {
   const { data, isLoading } = useJobPostings();
-  const jobs = [...(data ?? [])].sort((a, b) => b.postedAt.localeCompare(a.postedAt));
+  const now = useNow();
+  // The "time left" text depends on the clock, so it appears only after the page is in the browser (no server/browser mismatch).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  // Hide roles that are not open yet or whose closing time has passed, even if the cached list still has them.
+  const jobs = [...(data ?? [])].filter((j) => jobState(j, now) === "open").sort((a, b) => b.postedAt.localeCompare(a.postedAt));
   const [openJob, setOpenJob] = useState<string | null>(null);
   const [applyTo, setApplyTo] = useState<JobPosting | null>(null);
 
@@ -72,14 +78,15 @@ function CareerPage() {
           )}
           {jobs.map((job) => {
             const open = openJob === job.slug;
+            const closing = closingInfo(job, mounted ? now : null);
             return (
               <div key={job.id} className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
                 <button
                   type="button"
                   onClick={() => setOpenJob(open ? null : job.slug)}
-                  className="flex w-full flex-wrap items-center justify-between gap-4 p-6 text-left"
+                  className="flex w-full flex-wrap items-center justify-between gap-4 p-4 text-left sm:p-6"
                 >
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <h3 className="font-display text-lg font-bold text-primary-deep">{job.title}</h3>
                     <p className="mt-1 text-xs font-bold uppercase tracking-[0.14em] text-accent">
                       {job.department} · {job.location} · {job.employmentType}
@@ -87,13 +94,14 @@ function CareerPage() {
                     <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                       {job.summary}
                     </p>
+                    <ClosingNote info={closing} className="mt-3" />
                   </div>
-                  <span className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-primary-deep">
+                  <span className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-primary-deep max-sm:w-full max-sm:text-center">
                     {open ? "Hide details" : "View details"}
                   </span>
                 </button>
                 {open && (
-                  <div className="border-t border-border px-6 pb-6 pt-6">
+                  <div className="border-t border-border px-4 pb-6 pt-6 sm:px-6">
                     <div className="grid gap-8 md:grid-cols-2">
                       <div>
                         <h4 className="text-sm font-bold uppercase tracking-[0.14em] text-primary-deep">
@@ -125,7 +133,7 @@ function CareerPage() {
                     <button
                       type="button"
                       onClick={() => setApplyTo(job)}
-                      className="mt-8 inline-flex items-center rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-foreground shadow-card transition-transform hover:-translate-y-0.5"
+                      className="mt-8 inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-foreground shadow-card transition-transform hover:-translate-y-0.5 max-sm:w-full"
                     >
                       Apply for this role
                     </button>
@@ -151,7 +159,30 @@ function formatSize(bytes: number): string {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+/** "5 days left" badge plus the fixed "Open for 14 days · closes Sat, 5 Dec 2026" line. */
+function ClosingNote({ info, className }: { info: ReturnType<typeof closingInfo>; className?: string }) {
+  return (
+    <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs", className)}>
+      {info.left && (
+        <span
+          className={cn(
+            "rounded-full px-2.5 py-1 font-bold",
+            info.urgent ? "bg-destructive/10 text-destructive" : "bg-accent-soft text-primary-deep",
+          )}
+        >
+          {info.left}
+        </span>
+      )}
+      <span className="text-muted-foreground">{info.detail}</span>
+    </div>
+  );
+}
+
 function ApplyForm({ job, onClose }: { job: JobPosting; onClose: () => void }) {
+  const now = useNow();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const closing = closingInfo(job, mounted ? now : null);
   const [submitting, setSubmitting] = useState(false);
   const [resume, setResume] = useState<File | null>(null);
   const [resumeError, setResumeError] = useState<string | null>(null);
@@ -212,8 +243,8 @@ function ApplyForm({ job, onClose }: { job: JobPosting; onClose: () => void }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-primary-deep/60 p-4 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-card p-7 shadow-lift">
+    <div className="fixed inset-0 z-[60] grid place-items-center bg-primary-deep/60 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:p-4 sm:backdrop-blur-sm">
+      <div className="max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-5 shadow-lift sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-accent">Apply</p>
@@ -222,11 +253,12 @@ function ApplyForm({ job, onClose }: { job: JobPosting; onClose: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full border border-border px-3 py-1 text-sm font-semibold text-muted-foreground"
+            className="min-h-11 shrink-0 rounded-full border border-border px-4 py-1 text-sm font-semibold text-muted-foreground"
           >
             Close
           </button>
         </div>
+        <ClosingNote info={closing} className="mt-3" />
          <div role="note" className="mt-5 rounded-xl border border-accent/40 bg-accent-soft px-4 py-3 text-sm leading-relaxed text-primary-deep">
           <p className="font-bold">Before you submit</p>
           <p className="mt-1">

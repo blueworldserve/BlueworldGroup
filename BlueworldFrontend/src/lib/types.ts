@@ -190,6 +190,10 @@ export interface SiteSettings {
   mapEmbedUrl: string;
   socials: { label: string; href: string }[];
   footerColumns: { title: string; links: { label: string; href: string }[] }[];
+  /** Home page stat, e.g. "2014". Never set = "2014"; set to blank = hidden. */
+  foundedYear?: string | null;
+  /** Home page stat, e.g. "500+". Never set = "500+"; set to blank = hidden. */
+  staffCount?: string | null;
 }
 
 /* ---------------------------------- admin --------------------------------- */

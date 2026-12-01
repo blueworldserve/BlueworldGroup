@@ -6,7 +6,7 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { DecisionDialog } from "@/components/admin/decision-dialog";
 import { ResumePreview } from "@/components/admin/resume-preview";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, EDITOR_DIALOG_CLASS } from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -344,8 +344,8 @@ function ApplicationDialog({
   return (
     <>
       <Dialog open onOpenChange={(o) => !o && !deciding && onClose()}>
-        <DialogContent className="flex h-[92vh] w-[96vw] max-w-6xl flex-col gap-0 overflow-hidden p-0">
-          <DialogHeader className="border-b border-border p-5 text-left">
+        <DialogContent className={cn(EDITOR_DIALOG_CLASS, "sm:max-w-6xl")}>
+          <DialogHeader className="border-b border-border p-4 text-left sm:p-5">
             <div className="flex flex-wrap items-center gap-3 pr-8">
               <DialogTitle className="font-display text-xl text-primary-deep">{titleCase(row.fullName)}</DialogTitle>
               <StatusBadge status={row.status} />
@@ -356,9 +356,9 @@ function ApplicationDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(300px,2fr)_3fr]">
+          <div className="grid min-h-0 flex-1 overflow-y-auto overscroll-contain lg:grid-cols-[minmax(300px,2fr)_3fr] lg:overflow-hidden">
             {/* Left: what they filled in */}
-            <div className="min-h-0 space-y-5 overflow-y-auto p-5">
+            <div className="min-h-0 space-y-5 p-4 sm:p-5 lg:overflow-y-auto">
               <div className="space-y-2 text-sm">
                 <p className="flex items-center gap-2">
                   <Mail className="h-4 w-4 text-accent" />
@@ -407,7 +407,7 @@ function ApplicationDialog({
             </div>
 
             {/* Right: the resume, shown on screen */}
-            <div className="flex min-h-0 flex-col border-t border-border bg-secondary lg:border-l lg:border-t-0">
+            <div className="flex min-h-[70dvh] flex-col border-t border-border bg-secondary lg:min-h-0 lg:border-l lg:border-t-0">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-4 py-2.5">
                 <p className="min-w-0 truncate text-sm font-semibold text-primary-deep">
                   {row.resumeFilename ?? "No resume"}
@@ -426,14 +426,14 @@ function ApplicationDialog({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card p-3 sm:p-4">
             <button type="button" onClick={onDelete} className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-destructive">
               <Trash2 className="h-3.5 w-3.5" /> Delete application
             </button>
             {decided ? (
               <p className="text-sm text-muted-foreground">A reply has already been sent to this applicant.</p>
             ) : (
-              <div className="flex gap-2">
+              <div className="flex w-full gap-2 sm:w-auto [&>button]:min-h-11 max-sm:[&>button]:flex-1">
                 <Button variant="outline" className="border-destructive/40 text-destructive hover:bg-destructive/10" onClick={() => setDeciding("decline")}>
                   Decline
                 </Button>

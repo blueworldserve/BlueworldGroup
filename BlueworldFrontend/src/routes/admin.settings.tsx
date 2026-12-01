@@ -28,6 +28,8 @@ type SettingsDraft = {
   emails: string[];
   officeHours: string[];
   mapEmbedUrl: string;
+  foundedYear: string;
+  staffCount: string;
   [key: string]: unknown;
 };
 
@@ -38,6 +40,8 @@ const fields: FieldConfig<SettingsDraft>[] = [
   { name: "phones", label: "Phone numbers", type: "list", rows: 3, help: "One number per row." },
   { name: "emails", label: "Email addresses", type: "list", rows: 3, help: "One email per row." },
   { name: "officeHours", label: "Office hours", type: "list", rows: 4, help: "e.g. 'Mon–Fri: 8am–5pm', one line per row." },
+  { name: "foundedYear", label: "Year founded", help: "Shown on the home page, e.g. 2014. Leave blank to hide it." },
+  { name: "staffCount", label: "People employed", help: "Shown on the home page, e.g. 500+ or 620. Leave blank to hide it." },
   { name: "mapEmbedUrl", label: "Google Maps link", help: "Paste the 'Embed a map' link from Google Maps here." },
 ];
 
@@ -225,6 +229,8 @@ function SettingsAdmin() {
     emails: settings.emails,
     officeHours: settings.officeHours,
     mapEmbedUrl: settings.mapEmbedUrl,
+    foundedYear: settings.foundedYear ?? "2014",
+    staffCount: settings.staffCount ?? "500+",
   };
 
   return (
@@ -246,6 +252,8 @@ function SettingsAdmin() {
                 emails: next.emails,
                 officeHours: next.officeHours,
                 mapEmbedUrl: next.mapEmbedUrl,
+                foundedYear: next.foundedYear.trim(),
+                staffCount: next.staffCount.trim(),
               };
               updateSettings(merged);
               toast.success("Site settings saved");

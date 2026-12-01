@@ -728,6 +728,10 @@ function FieldControl<T>({ field, draft, onChange }: { field: CatalogField<T>; d
     );
   } else if (type === "date") {
     control = <input id={id} type="date" value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} className={inputClass} />;
+  } else if (type === "datetime") {
+    const raw = String(value ?? "");
+    const shown = raw.length === 10 ? `${raw}T${field.defaultTime ?? "00:00"}` : raw;
+    control = <input id={id} type="datetime-local" value={shown} onChange={(e) => onChange(e.target.value)} className={inputClass} />;
   } else if (type === "number") {
     control = <NumberInput id={id} value={Number(value ?? 0)} onChange={onChange} />;
   } else if (type === "image") {

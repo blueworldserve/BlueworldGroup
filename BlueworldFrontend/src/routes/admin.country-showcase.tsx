@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, ImageOff, Plus, Trash2, Video } from "lucide-rea
 import { AdminShell } from "@/components/admin/admin-shell";
 import { WriteGate } from "@/components/admin/write-gate";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, EDITOR_DIALOG_CLASS } from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -522,17 +522,17 @@ function CountryDialog({ item, isNew, onClose, onDelete }: { item: CountryShowca
 
   return (
     <Dialog open onOpenChange={(o) => !o && !saving && onClose()}>
-      <DialogContent className="flex h-[92vh] w-[96vw] max-w-6xl flex-col gap-0 overflow-hidden p-0">
-        <DialogHeader className="border-b border-border p-5 text-left">
+      <DialogContent className={cn(EDITOR_DIALOG_CLASS, "sm:max-w-6xl")}>
+        <DialogHeader className="border-b border-border p-4 text-left sm:p-5">
           <DialogTitle className="pr-8 font-display text-xl text-primary-deep">{isNew ? "Add country" : name || "Untitled country"}</DialogTitle>
           <DialogDescription>
             {isNew ? "Pick the country and fill in what visitors see when they tap its pin." : "Edit what visitors see when they tap this country's pin."}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid min-h-0 flex-1 lg:grid-cols-[2fr_3fr]">
+        <div className="grid min-h-0 flex-1 overflow-y-auto overscroll-contain lg:grid-cols-[2fr_3fr] lg:overflow-hidden">
           {/* Backdrop */}
-          <div className="min-h-0 space-y-4 overflow-y-auto bg-secondary p-5">
+          <div className="min-h-0 space-y-4 bg-secondary p-4 sm:p-5 lg:overflow-y-auto">
             <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-border">
               <Backdrop image={image} tint={tint as CountryShowcase["tint"]} alt={name} />
             </div>
@@ -594,7 +594,7 @@ function CountryDialog({ item, isNew, onClose, onDelete }: { item: CountryShowca
           </div>
 
           {/* Write-up */}
-          <div className="min-h-0 space-y-5 overflow-y-auto border-t border-border p-5 lg:border-l lg:border-t-0">
+          <div className="min-h-0 space-y-5 border-t border-border p-4 sm:p-5 lg:overflow-y-auto lg:border-l lg:border-t-0">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="block text-sm">
                 <span className={labelClass}>Country</span>
@@ -651,7 +651,7 @@ function CountryDialog({ item, isNew, onClose, onDelete }: { item: CountryShowca
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card p-3 sm:p-4">
           {isNew ? (
             <span />
           ) : (
@@ -659,7 +659,7 @@ function CountryDialog({ item, isNew, onClose, onDelete }: { item: CountryShowca
               <Trash2 className="h-3.5 w-3.5" /> Remove country
             </button>
           )}
-          <div className="flex gap-2">
+          <div className="flex w-full gap-2 sm:w-auto [&>button]:min-h-11 max-sm:[&>button]:flex-1">
             <Button variant="outline" onClick={onClose} disabled={saving}>
               Cancel
             </Button>

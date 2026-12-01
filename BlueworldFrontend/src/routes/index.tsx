@@ -6,9 +6,10 @@ import { MapPin, X } from "lucide-react";
 import { HeroSlider } from "@/components/site/hero-slider";
 import { AppLink } from "@/components/site/app-link";
 import { RichText, stripMarkup } from "@/components/site/rich-text";
-import { BrandGlobe } from "@/components/brand/brand-globe";
+import { BrandGlobe, HeatChips, useReachData } from "@/components/brand/brand-globe";
+import type { HeatMetric } from "@/components/brand/globe-heat";
 import { CmsImage, EmptyBlock, Hl, LoadingBlock, Section, SectionHeading } from "@/components/site/primitives";
-import { useBlogPosts, useBusinessUnits, useHeroSlides, useProducts } from "@/hooks/use-cms";
+import { useBlogPosts, useBusinessUnits, useHeroSlides, useProducts, useSiteSettings } from "@/hooks/use-cms";
 import { ENDPOINTS, formErrorMessage, submitForm } from "@/lib/api";
 import type { GlobeMarker } from "@/components/brand/globe-scene";
 import { useReachMarkers } from "@/hooks/use-reach-markers";
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/")({
           "Skincare, hygiene, haircare and fragrance manufactured in Lagos. Home of Vivon, BlueCrystal, Blow Right, BlueFragrance and Blueworld Cosmetics.",
       },
       { property: "og:title", content: "Blueworld Cosmetics" },
-      { property: "og:description", content: "Five brands. One Nigerian manufacturing house. God Is Our Strength." },
+      { property: "og:description", content: "Our brands. One Nigerian manufacturing house. God Is Our Strength." },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -54,10 +55,10 @@ function orderUnits<T extends { order: number }>(units: T[]): T[] {
 }
 
 const TRUST: { k: string | null; v: string }[] = [
-  { k: "2014", v: "Founded in Lagos" },
-  { k: "500+", v: "People employed" },
-  { k: "5", v: "Brands" },
-  { k: "120+", v: "Products" },
+  { k: "__founded", v: "Founded in Lagos" }, // from Admin > Site Settings
+  { k: "__staff", v: "People employed" }, // from Admin > Site Settings
+  { k: "__brands", v: "Brands" }, // number filled in from the CMS
+  { k: "__products", v: "Products" }, // number filled in from the CMS
   { k: null, v: "Countries" }, // number filled in from the CMS
 ];
 
@@ -89,6 +90,8 @@ function HomePage() {
   const posts = mounted ? postsQ : { ...postsQ, ...hold };
   const countryShowcases = useCollection("countryShowcases");
   const markers = useReachMarkers();
+  const reachData = useReachData();
+  const [heat, setHeat] = useState<HeatMetric | null>(null);
   const [activeCountry, setActiveCountry] = useState<string | null>(null);
   const [openProduct, setOpenProduct] = useState<Product | null>(null);
   const [category, setCategory] = useState("All");
@@ -96,10 +99,29 @@ function HomePage() {
   const showcase = activeCountry
     ? countryShowcases.find((s) => s.name.toLowerCase() === activeCountry.toLowerCase()) ?? null
     : null;
-  const trust = TRUST.filter((t) => t.k !== null || markers.length > 0).map((t) => ({
-    k: t.k ?? String(markers.length),
-    v: t.k === null && markers.length === 1 ? "Country" : t.v,
-  }));
+  const siteSettings = useSiteSettings().data;
+  const foundedYear = (siteSettings?.foundedYear ?? "2014").trim();
+  const staffCount = (siteSettings?.staffCount ?? "500+").trim();
+  const brandCount = (units.data ?? []).length;
+  const productCount = (products.data ?? []).length;
+  const trust = TRUST.filter(
+    (t) =>
+      (t.k !== null || markers.length > 0) &&
+      (t.k !== "__founded" || foundedYear !== "") &&
+      (t.k !== "__staff" || staffCount !== "") &&
+      (t.k !== "__brands" || brandCount > 0) &&
+      (t.k !== "__products" || productCount > 0),
+  ).map((t) =>
+    t.k === "__founded"
+      ? { k: foundedYear, v: t.v }
+      : t.k === "__staff"
+        ? { k: staffCount, v: t.v }
+        : t.k === "__brands"
+      ? { k: String(brandCount), v: brandCount === 1 ? "Brand" : "Brands" }
+      : t.k === "__products"
+        ? { k: String(productCount), v: productCount === 1 ? "Product" : "Products" }
+        : { k: t.k ?? String(markers.length), v: t.k === null && markers.length === 1 ? "Country" : t.v },
+  );
   const reachPhrase = markers.length === 0 ? "many markets" : markers.length === 1 ? "one country" : `${markers.length} countries`;
   const overviewTitle =
     markers.length === 0 ? "Our markets" : `${markers.length} ${markers.length === 1 ? "Country" : "Countries"}, one organization`;
@@ -266,7 +288,10 @@ function HomePage() {
                 standText={null}
                 activeCountry={activeCountry}
                 onSelectCountry={(name) => setActiveCountry(name || null)}
+                heatMetric={heat}
+                {...(reachData ? { reach: reachData } : {})}
               />
+              {reachData && reachData.length > 0 && <HeatChips value={heat} onChange={setHeat} className="mt-3" />}
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               {markers.map((m) => {
@@ -333,7 +358,7 @@ function HomePage() {
           <p className="text-3xl leading-snug text-primary-deep sm:text-5xl">
             “Make it <Hl>properly</Hl>, or do not ship it.”
           </p>
-          <footer className="mt-6 text-xs font-semibold uppercase tracking-[0.22em] text-accent">The rule since 2014</footer>
+          <footer className="mt-6 text-xs font-semibold uppercase tracking-[0.22em] text-accent">{foundedYear ? `The rule since ${foundedYear}` : "The rule we work by"}</footer>
         </motion.blockquote>
       </section>
 

@@ -21,6 +21,15 @@ export const Route = createFileRoute("/admin/request-access")({
 
 type RequestedRole = "editor" | "sales" | "hr" | "viewer";
 const SLIDE_DURATION = 5000;
+/** Same rules as the server (app/core/access_guard.py), shown so people fix it before pressing Submit. */
+function passwordProblem(pw: string, email: string): string | null {
+  if (pw.length < 10) return "Use at least 10 characters.";
+  if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return "Include at least one letter and one number.";
+  const local = (email.split("@")[0] ?? "").toLowerCase();
+  if (local.length >= 4 && pw.toLowerCase().includes(local)) return "Your password should not contain your email name.";
+  return null;
+}
+
 const FALLBACK_GRADIENT = "linear-gradient(135deg, hsl(var(--primary-deep)) 0%, hsl(var(--primary)) 100%)";
 
 function RequestAccessPage() {
@@ -30,6 +39,8 @@ function RequestAccessPage() {
   const [fullName, setFullName] = useState("");
   const [requestedRole, setRequestedRole] = useState<RequestedRole>("viewer");
   const [busy, setBusy] = useState(false);
+  const [website, setWebsite] = useState(""); // honeypot: hidden from people, bots fill it in
+  const [blocked, setBlocked] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [currentBg, setCurrentBg] = useState(0);
   const [bgImages, setBgImages] = useState<string[]>([]);
@@ -51,19 +62,31 @@ function RequestAccessPage() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return; // a double tap must not count as two requests
+    const problem = passwordProblem(password, email);
+    if (problem) {
+      toast.error(problem);
+      return;
+    }
     setBusy(true);
     try {
       await apiFetch(ENDPOINTS.requestAccess, {
         method: "POST",
-        body: JSON.stringify({ email, password, fullName, requestedRole }),
+        body: JSON.stringify({ email: email.trim(), password, fullName: fullName.trim(), requestedRole, website }),
       });
       setSubmitted(true);
       toast.success("Request submitted, an admin will review it.");
     } catch (error) {
-      if (error instanceof ApiError && error.status === 409) {
-        toast.error("An account with this email already exists.");
-      } else if (error instanceof ApiError && error.status === 429) {
-        toast.error("Too many requests, please try again later.");
+      if (error instanceof ApiError && error.status === 429) {
+        // Each email may ask twice per 24 hours; the server says so in plain words.
+        const said = (error.detail as { detail?: unknown } | null)?.detail;
+        const message = typeof said === "string" && said ? said : "Too many requests from this device. Please try again later.";
+        setBlocked(message);
+        toast.error(message);
+      } else if (error instanceof ApiError && error.status === 422) {
+        const items = (error.detail as { detail?: { msg?: string }[] } | null)?.detail;
+        const msg = Array.isArray(items) ? items[0]?.msg?.replace(/^Value error, /, "") : undefined;
+        toast.error(msg || "Please check your details and try again.");
       } else {
         toast.error("Could not submit request. Try again shortly.");
       }
@@ -73,7 +96,7 @@ function RequestAccessPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4">
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-8">
       <div className="absolute inset-0 z-0" style={{ background: FALLBACK_GRADIENT }}>
         {bgImages.length > 0 && (
           <AnimatePresence mode="sync">
@@ -159,14 +182,15 @@ function RequestAccessPage() {
             borderRadius: "1.25rem",
             boxShadow: "0 25px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12)",
           }}
-          className="p-8 sm:p-10"
+          className="p-6 sm:p-10"
         >
           {submitted ? (
             <div className="py-4 text-center">
               <ShieldCheck className="mx-auto h-10 w-10 text-accent" />
               <h1 className="mt-4 text-2xl font-bold text-white">Request sent</h1>
               <p className="mt-3 text-sm leading-relaxed text-white/60">
-                Your access request is pending review. You'll be able to sign in once an admin approves it.
+                Your access request is pending review. You'll be able to sign in once an admin approves it. If this email
+                already has an account, just sign in instead.
               </p>
               <Link to="/admin/login" className={`mt-6 inline-block ${authButtonClass}`.replace("w-full", "px-8")}>
                 Back to sign in
@@ -181,13 +205,28 @@ function RequestAccessPage() {
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-4" autoComplete="on">
+                {/* Honeypot: invisible and unreachable for people; a bot that fills it is quietly ignored. */}
+                <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                  <label htmlFor="website">Website</label>
+                  <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+                </div>
+                {blocked && (
+                  <p role="alert" className="rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm text-white">
+                    {blocked}
+                  </p>
+                )}
                 <div className="relative">
                   <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "rgba(255,255,255,0.4)" }} />
                   <input
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Full name"
+                    name="name"
+                    autoComplete="name"
+                    required
+                    minLength={2}
+                    maxLength={120}
                     className={authInputClass}
                     style={authInputStyle}
                     onFocus={(e) => Object.assign(e.currentTarget.style, authInputFocusStyle)}
@@ -199,8 +238,14 @@ function RequestAccessPage() {
                   <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "rgba(255,255,255,0.4)" }} />
                   <input
                     type="email"
+                    name="email"
+                    autoComplete="email"
+                    maxLength={254}
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setBlocked(null);
+                    }}
                     placeholder="Email address"
                     required
                     className={authInputClass}
@@ -218,7 +263,10 @@ function RequestAccessPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Password"
                     required
-                    minLength={8}
+                    name="new-password"
+                    autoComplete="new-password"
+                    minLength={10}
+                    maxLength={128}
                     // pr-10 instead of authInputClass's default pr-4, makes room
                     // for the eye-toggle button without it overlapping the text.
                     className={cn(authInputClass, "pr-10")}
@@ -236,6 +284,8 @@ function RequestAccessPage() {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+
+                <p className="-mt-2 text-xs text-white/50">At least 10 characters, with a letter and a number.</p>
 
                 <div>
                   <label htmlFor="requestedRole" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-white/50">
@@ -255,7 +305,7 @@ function RequestAccessPage() {
                   </select>
                 </div>
 
-                <button type="submit" disabled={busy} className={authButtonClass}>
+                <button type="submit" disabled={busy || !!blocked} className={authButtonClass}>
                   {busy ? "Submitting…" : "Submit Request"}
                 </button>
               </form>

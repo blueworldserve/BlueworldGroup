@@ -6,8 +6,10 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from core.deps import get_db
+from core.job_window import is_job_live
 from core.limiter import limiter
 from core.notify import notify_applications_if_threshold, notify_new_contact, sync_newsletter_signup
+from models.job_posting import JobPosting
 from models.submission import (
     CareerApplication,
     CareerApplicationFile,
@@ -76,6 +78,10 @@ def submit_application(
     resume: UploadFile | None = File(None),
     db: Session = Depends(get_db),
 ):
+    job = db.query(JobPosting).filter(JobPosting.slug == job_slug.strip()).first()
+    if job is not None and not is_job_live(job):
+        raise HTTPException(410, "Applications for this role are closed.")
+
     already = (
         db.query(func.count(CareerApplication.id))
         .filter(CareerApplication.job_slug == job_slug.strip(), func.lower(CareerApplication.email) == email.strip().lower())

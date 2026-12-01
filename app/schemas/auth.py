@@ -1,16 +1,17 @@
 import uuid
 from datetime import datetime
 
-from pydantic import EmailStr, Field, computed_field
+from pydantic import EmailStr, Field, computed_field, field_validator, model_validator
 
 from models.admin_user import AdminRole, AdminStatus
 from schemas.base import CamelModel
+from core.access_guard import password_problem
 from core.permissions import writable_resources
 
 
 class LoginRequest(CamelModel):
     email: EmailStr
-    password: str
+    password: str = Field(min_length=1, max_length=128)  # capped so nobody can make the server hash a giant string
 
 
 class AdminUserOut(CamelModel):
@@ -48,10 +49,26 @@ class RefreshRequest(CamelModel):
 
 
 class RequestAccessRequest(CamelModel):
-    email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
-    full_name: str | None = None
+    email: EmailStr = Field(max_length=254)
+    password: str = Field(min_length=10, max_length=128)
+    full_name: str = Field(min_length=2, max_length=120)
     requested_role: AdminRole
+    website: str | None = Field(default=None, max_length=200)  # honeypot: real people never see or fill this
+
+    @field_validator("full_name")
+    @classmethod
+    def _clean_name(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if len(v) < 2 or any(ord(c) < 32 for c in v):
+            raise ValueError("Please enter your full name.")
+        return v
+
+    @model_validator(mode="after")
+    def _check_password(self):
+        problem = password_problem(self.password, str(self.email))
+        if problem:
+            raise ValueError(problem)
+        return self
 
 
 class RoleChange(CamelModel):
