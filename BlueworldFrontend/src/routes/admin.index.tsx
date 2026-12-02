@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { useCmsState } from "@/lib/cms-store";
 import { API_BASE_URL } from "@/lib/api";
+import { useAdminUser } from "@/hooks/use-admin-auth";
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({
@@ -19,16 +20,20 @@ export const Route = createFileRoute("/admin/")({
 
 function AdminDashboard() {
   const cms = useCmsState();
+  const user = useAdminUser();
+  // Only show what this person's role covers (older saved sessions without the list see everything until it loads).
+  const can = (key: string) => !user?.readable || user.readable.includes(key);
+  const isAdmin = user?.role === "admin" || user?.isSuperuser === true;
 
-  const stats = [
-    { label: "Hero slides", value: cms.heroSlides.length, to: "/admin/hero-slides" },
-    { label: "Brands", value: cms.businessUnits.length, to: "/admin/business-units" },
-    { label: "Products", value: cms.products.length, to: "/admin/products" },
-    { label: "Team members", value: cms.teamMembers.length, to: "/admin/team" },
-    { label: "Blog posts", value: cms.blogPosts.length, to: "/admin/blog" },
-    { label: "Open roles", value: cms.jobPostings.filter((j) => jobState(j) === "open").length, to: "/admin/jobs" },
-    { label: "Media assets", value: cms.mediaLibrary.length, to: "/admin/media" },
-  ] as const;
+  const stats = ([
+    { key: "hero-slides", label: "Hero slides", value: cms.heroSlides.length, to: "/admin/hero-slides" },
+    { key: "business-units", label: "Brands", value: cms.businessUnits.length, to: "/admin/business-units" },
+    { key: "products", label: "Products", value: cms.products.length, to: "/admin/products" },
+    { key: "team", label: "Team members", value: cms.teamMembers.length, to: "/admin/team" },
+    { key: "blog-posts", label: "Blog posts", value: cms.blogPosts.length, to: "/admin/blog" },
+    { key: "jobs", label: "Open roles", value: cms.jobPostings.filter((j) => jobState(j) === "open").length, to: "/admin/jobs" },
+    { key: "media", label: "Media assets", value: cms.mediaLibrary.length, to: "/admin/media" },
+  ] as const).filter((stat) => can(stat.key));
 
   return (
     <AdminShell
@@ -49,6 +54,7 @@ function AdminDashboard() {
       </div>
 
       <div className="mt-8 grid gap-5 lg:grid-cols-2">
+        {can("blog-posts") && (
         <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
           <h2 className="font-display text-lg font-bold text-primary-deep">Recent blog posts</h2>
           <ul className="mt-4 space-y-3">
@@ -63,7 +69,9 @@ function AdminDashboard() {
               ))}
           </ul>
         </div>
+        )}
 
+        {isAdmin && (
         <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
           <h2 className="font-display text-lg font-bold text-primary-deep">Backend status</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -86,6 +94,7 @@ function AdminDashboard() {
             </div>
           </dl>
         </div>
+        )}
       </div>
     </AdminShell>
   );

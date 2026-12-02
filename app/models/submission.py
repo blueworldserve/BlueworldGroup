@@ -93,7 +93,7 @@ class CareerApplication(Base):
 
 
 class CareerApplicationFile(Base):
-    """A resume uploaded with a job application. Stored privately in the database and only
+    """A resume uploaded with a job application. Stored privately (Cloudinary, or the database for older ones) and only
     ever served to signed-in staff, there is no public link to it."""
 
     __tablename__ = "career_application_files"
@@ -105,7 +105,10 @@ class CareerApplicationFile(Base):
     filename: Mapped[str] = mapped_column(String, nullable=False)
     content_type: Mapped[str] = mapped_column(String, nullable=False)
     size: Mapped[int] = mapped_column(Integer, nullable=False)
-    data: Mapped[bytes] = mapped_column(LargeBinary, nullable=False, deferred=True)
+    # Where the file lives: storage_id is its private Cloudinary id. `data` is only used for older
+    # resumes (or if Cloudinary was down when someone applied), see scripts/move_resumes_to_cloudinary.py
+    storage_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    data: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True, deferred=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )

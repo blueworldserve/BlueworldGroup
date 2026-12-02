@@ -207,6 +207,9 @@ export interface AdminUser {
   status: "active" | "pending" | "suspended";
   createdAt: string;
   isSuperuser: boolean;
+  /** Sections this person may see / change. Sent by the server, so the menu can never drift from the API. */
+  readable?: string[];
+  writable?: string[];
 }
 export interface AuthTokens {
   accessToken: string;

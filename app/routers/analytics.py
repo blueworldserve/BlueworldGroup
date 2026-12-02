@@ -13,12 +13,11 @@ from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import ValidationError
 from sqlalchemy import and_, case, distinct, exists, extract, func
 from sqlalchemy.orm import Session
-from starlette.concurrency import run_in_threadpool
 
+from core import event_buffer
 from core.deps import get_db
 from core.limiter import limiter
-from core.permissions import require_read
-from db.session import SessionLocal
+from core.permissions import require_read_of
 from models.analytics_event import AnalyticsEvent as E
 from models.submission import CareerApplication, ContactSubmission, NewsletterSignup
 from schemas.analytics import (
@@ -54,32 +53,25 @@ def _country(request: Request) -> str | None:
     return raw if len(raw) == 2 and raw.isalpha() and raw not in ("XX", "T1") else None
 
 
-def _store(payload: CollectIn, country: str | None) -> None:
-    db = SessionLocal()
-    try:
-        for ev in payload.events:
-            if ev.path.startswith("/admin"):
-                continue
-            db.add(E(
-                visitor_id=payload.visitor_id,
-                session_id=payload.session_id,
-                kind=ev.kind,
-                path=ev.path,
-                label=_clean(ev.label, 120),
-                target=_clean(ev.target, 200),
-                section=_clean(ev.section, 60),
-                referrer=_clean(ev.referrer, 120),
-                device=ev.device,
-                country=country,
-                duration_s=ev.duration_s,
-                scroll_pct=ev.scroll_pct,
-            ))
-        db.commit()
-    except Exception:
-        db.rollback()
-        logger.exception("Could not store analytics events")
-    finally:
-        db.close()
+def _rows(payload: CollectIn, country: str | None) -> list[dict]:
+    return [
+        {
+            "visitor_id": payload.visitor_id,
+            "session_id": payload.session_id,
+            "kind": ev.kind,
+            "path": ev.path,
+            "label": _clean(ev.label, 120),
+            "target": _clean(ev.target, 200),
+            "section": _clean(ev.section, 60),
+            "referrer": _clean(ev.referrer, 120),
+            "device": ev.device,
+            "country": country,
+            "duration_s": ev.duration_s,
+            "scroll_pct": ev.scroll_pct,
+        }
+        for ev in payload.events
+        if not ev.path.startswith("/admin")
+    ]
 
 
 @public_router.post("/collect", status_code=204)
@@ -97,7 +89,7 @@ async def collect(request: Request):
         payload = CollectIn.model_validate(json.loads(raw))
     except (ValueError, ValidationError):
         return Response(status_code=204)
-    await run_in_threadpool(_store, payload, _country(request))
+    event_buffer.add(_rows(payload, _country(request)))  # queued in memory; written to the database in bulk
     return Response(status_code=204)
 
 
@@ -111,7 +103,7 @@ def summary(
     since: datetime | None = Query(None),
     until: datetime | None = Query(None),
     db: Session = Depends(get_db),
-    _=Depends(require_read),
+    _=Depends(require_read_of("analytics")),
 ):
     now = datetime.now(timezone.utc)
     until = (until or now).astimezone(timezone.utc)

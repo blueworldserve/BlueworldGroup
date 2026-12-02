@@ -17,9 +17,11 @@ export function AppLink({
   children: ReactNode;
   onClick?: () => void;
 }) {
-  if (/^(https?:)?\/\/|^(mailto|tel):/i.test(href)) {
+  // "vivon.ng" (no https://) is a website, not a page of this site, so it is opened as one.
+  const target = /^(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/?#:]|$)/i.test(href) ? `https://${href}` : href;
+  if (/^(https?:)?\/\/|^(mailto|tel):/i.test(target)) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={className} onClick={onClick}>
+      <a href={target} target="_blank" rel="noopener noreferrer" className={className} onClick={onClick}>
         {children}
       </a>
     );

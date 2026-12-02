@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from core.audit import ACTIVITY, diff, label, record, snapshot
 from core.deps import get_db
-from core.permissions import require_admin, require_read, require_write
+from core.permissions import require_admin, require_read_of, require_write
 from models.admin_user import AdminUser
 from models.business_unit import BusinessUnit, BusinessSubLine
 from schemas.business_unit import BusinessUnitOut, BusinessUnitCreate
@@ -16,7 +16,7 @@ router = APIRouter(prefix="/admin/business-units", tags=["admin-business-units"]
 @router.get("", response_model=list[BusinessUnitOut])
 def list_business_units(
     db: Session = Depends(get_db),
-    _=Depends(require_read),
+    _=Depends(require_read_of("business-units")),
 ):
     return db.query(BusinessUnit).options(joinedload(BusinessUnit.sub_lines)).all()
 

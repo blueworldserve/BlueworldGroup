@@ -12,7 +12,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
-import { apiFetch, fetchWithSource } from "@/lib/api";
+import { apiFetch, fetchWithSource, type SourcedResult } from "@/lib/api";
 import {
   BLOG_POSTS,
   BUSINESS_UNITS,
@@ -154,10 +154,29 @@ function persist() {
   }
 }
 
+/** Same rules as fetchWithSource: an empty or missing list counts as "not populated yet", so the fallback stays. */
+function sourced<T>(value: unknown, fallback: T): SourcedResult<T> {
+  if (value == null || (Array.isArray(value) && value.length === 0)) return { data: fallback, isLive: false };
+  return { data: value as T, isLive: true };
+}
+
 async function loadAll() {
   const keys = Object.keys(RESOURCE_PATHS) as CollectionKey[];
   // The current copy is the fallback, so a failed refresh keeps what the visitor already sees
   // instead of swapping it for placeholder content.
+  try {
+    // ONE request for everything (the server keeps this answer ready in memory, and a CDN can keep it too).
+    const bundle = await apiFetch<Record<string, unknown>>("/cms/bootstrap", { method: "GET", cache: "no-cache" }, 12_000);
+    if (bundle && typeof bundle === "object" && !Array.isArray(bundle) && "settings" in bundle) {
+      return {
+        keys,
+        settings: sourced(bundle["settings"], state.settings),
+        lists: keys.map((k) => sourced(bundle[k], state[k])),
+      };
+    }
+  } catch {
+    /* an older server without /cms/bootstrap, or a hiccup: fall back to the separate requests below */
+  }
   const [settings, ...lists] = await Promise.all([
     fetchWithSource(SETTINGS_PATHS.public, state.settings),
     ...keys.map((k) => fetchWithSource(RESOURCE_PATHS[k].public, state[k])),

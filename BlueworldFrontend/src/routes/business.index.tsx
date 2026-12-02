@@ -37,6 +37,7 @@ function BusinessIndexPage() {
         slug="business"
         eyebrow="Brands"
         title={heroTitle}
+        lockTitle
         description="Each division owns its own chemistry, packaging and audience, all produced, tested and filled at our Obadore, Igando, Lagos manufacturing Company."
         image="hero.factory"
       />

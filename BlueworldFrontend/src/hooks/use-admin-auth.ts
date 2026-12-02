@@ -77,6 +77,21 @@ export async function login(email: string, password: string): Promise<AdminUser>
   return result.user;
 }
 
+let lastRefresh = 0;
+/** Asks the server who this person is NOW (role and visible sections), at most once a minute. */
+export async function refreshAdminUser(): Promise<void> {
+  if (typeof window === "undefined" || !read() || Date.now() - lastRefresh < 60_000) return;
+  lastRefresh = Date.now();
+  try {
+    const fresh = await apiFetch<AdminUser>(ENDPOINTS.authMe);
+    cached = fresh;
+    window.localStorage.setItem(USER_KEY, JSON.stringify(fresh));
+    emit();
+  } catch {
+    /* offline or expired: the old copy stays and apiFetch handles a dead session */
+  }
+}
+
 export function logout() {
   writeTokens(null);
   cached = null;

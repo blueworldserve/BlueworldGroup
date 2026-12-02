@@ -13,6 +13,7 @@ export function CmsPageHero({
   title,
   description,
   image,
+  lockTitle,
   children,
 }: {
   slug: string;
@@ -20,13 +21,15 @@ export function CmsPageHero({
   title: string;
   description: string;
   image: string;
+  /** Keep the built-in title even when the CMS page has one (used where the title is calculated, like the brand count). */
+  lockTitle?: boolean;
   children?: ReactNode;
 }) {
   const { data: page } = usePage(slug);
   return (
     <PageHero
       eyebrow={page?.eyebrow || eyebrow}
-      title={page?.title || title}
+      title={lockTitle ? title : page?.title || title}
       description={page?.description || description}
       image={page?.heroImage || image}
       {...(page?.mobileHeroImage ? { mobileImage: page.mobileHeroImage } : {})}

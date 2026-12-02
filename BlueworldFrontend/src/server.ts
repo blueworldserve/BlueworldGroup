@@ -25,9 +25,25 @@ const SECURITY_HEADERS: Record<string, string> = {
     `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://www.instagram.com; connect-src 'self' https: ${API_ORIGIN}; object-src 'none'; base-uri 'self'; frame-ancestors 'self'`,
 };
 
-function withSecurityHeaders(response: Response): Response {
+// Every visitor gets the same page shell (the content loads in the browser afterwards), so a CDN may keep the
+// rendered HTML for 5 minutes and rebuild it quietly in the background. The server then renders a page once
+// per few minutes, not once per visitor. The CMS (/admin) is never kept.
+function cacheHeader(request: Request, response: Response): string | null {
+  if (response.headers.has("cache-control")) return null;
+  const type = response.headers.get("content-type") ?? "";
+  if (!type.includes("text/html")) return null;
+  if (new URL(request.url).pathname.startsWith("/admin")) return "private, no-store";
+  if (request.method === "GET" && response.status === 200) {
+    return "public, max-age=0, s-maxage=300, stale-while-revalidate=600";
+  }
+  return null;
+}
+
+function withSecurityHeaders(response: Response, request?: Request): Response {
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) if (!headers.has(name)) headers.set(name, value);
+  const cache = request ? cacheHeader(request, response) : null;
+  if (cache) headers.set("cache-control", cache);
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
@@ -73,7 +89,7 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return withSecurityHeaders(await normalizeCatastrophicSsrResponse(response));
+      return withSecurityHeaders(await normalizeCatastrophicSsrResponse(response), request);
     } catch (error) {
       console.error(error);
       return withSecurityHeaders(

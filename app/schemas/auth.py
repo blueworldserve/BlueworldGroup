@@ -6,7 +6,7 @@ from pydantic import EmailStr, Field, computed_field, field_validator, model_val
 from models.admin_user import AdminRole, AdminStatus
 from schemas.base import CamelModel
 from core.access_guard import password_problem
-from core.permissions import writable_resources
+from core.permissions import readable_resources, writable_resources
 
 
 class LoginRequest(CamelModel):
@@ -27,6 +27,11 @@ class AdminUserOut(CamelModel):
     @property
     def writable(self) -> list[str]:
         return writable_resources(self.role, self.is_superuser)
+
+    @computed_field
+    @property
+    def readable(self) -> list[str]:
+        return readable_resources(self.role, self.is_superuser)
 
 
 class LoginResponse(CamelModel):

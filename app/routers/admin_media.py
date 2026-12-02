@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from core import config
 from core.audit import ACTIVITY, label, record
 from core.deps import get_db
-from core.permissions import require_read, require_write
+from core.permissions import require_read_of, require_write
 from models.admin_user import AdminUser
 from models.media_asset import MediaAsset
 from schemas.media import MediaAssetOut, MediaAssetUpdate, MediaAssetCreate
@@ -77,7 +77,7 @@ def _is_safe_image_url(url: str) -> bool:
 @router.get("", response_model=list[MediaAssetOut])
 def list_media(
     db: Session = Depends(get_db),
-    _=Depends(require_read),
+    _=Depends(require_read_of("media")),
 ):
     return db.query(MediaAsset).all()
 
