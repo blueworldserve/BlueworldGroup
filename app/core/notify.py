@@ -113,7 +113,8 @@ def available_senders() -> tuple[list[str], str | None]:
     return seen, default
 
 
-def _send_smtp(*, addr: str, to: list[str], subject: str, text: str, html_body: str | None, reply_to: str | None) -> dict:
+def _send_smtp(*, addr: str, to: list[str], subject: str, text: str, html_body: str | None, reply_to: str | None,
+               attachments: list[tuple[str, bytes]] | None = None) -> dict:
     msg = EmailMessage()
     msg["From"] = formataddr((config.MAIL_FROM_NAME, addr))
     msg["To"] = ", ".join(to)
@@ -123,11 +124,13 @@ def _send_smtp(*, addr: str, to: list[str], subject: str, text: str, html_body: 
     msg.set_content(text)
     if html_body:
         msg.add_alternative(html_body, subtype="html")
+    for att_name, att_data in attachments or []:
+        msg.add_attachment(att_data, maintype="application", subtype="octet-stream", filename=att_name)
     try:
         if config.SMTP_PORT == 465:
-            server = smtplib.SMTP_SSL(config.SMTP_HOST, config.SMTP_PORT, timeout=20, context=ssl.create_default_context())
+            server = smtplib.SMTP_SSL(config.SMTP_HOST, config.SMTP_PORT, timeout=120 if attachments else 20, context=ssl.create_default_context())
         else:
-            server = smtplib.SMTP(config.SMTP_HOST, config.SMTP_PORT, timeout=20)
+            server = smtplib.SMTP(config.SMTP_HOST, config.SMTP_PORT, timeout=120 if attachments else 20)
             server.starttls(context=ssl.create_default_context())
         with server:
             server.login(config.SMTP_USER, config.SMTP_PASSWORD)
@@ -145,12 +148,15 @@ def send_email(
     html_body: str | None = None,
     reply_to: str | None = None,
     from_email: str | None = None,
+    attachments: list[tuple[str, bytes]] | None = None,
 ) -> dict:
     """Sends one email. `from_email` picks the sender (any address); None = the default MAIL_FROM.
-    The sender goes out through SMTP when it is the SMTP_USER mailbox, otherwise through Resend."""
+    The sender goes out through SMTP when it is the SMTP_USER mailbox, otherwise through Resend.
+    `attachments` is a list of (filename, bytes); used by the database backup email."""
     addr = normalize_sender(from_email)
     if addr and smtp_configured() and addr.lower() == config.SMTP_USER.lower():
-        return _send_smtp(addr=addr, to=to, subject=subject, text=text, html_body=html_body, reply_to=reply_to)
+        return _send_smtp(addr=addr, to=to, subject=subject, text=text, html_body=html_body, reply_to=reply_to,
+                          attachments=attachments)
     if addr and addr.rsplit("@", 1)[-1].lower() in FREE_MAIL_DOMAINS:
         raise NotConfigured(
             f"{addr} can't send through Resend. To send from it, set SMTP_HOST, SMTP_USER={addr} and "
@@ -170,7 +176,16 @@ def send_email(
         payload["html"] = html_body
     if reply_to:
         payload["reply_to"] = reply_to
-    return _post_json(f"{RESEND_BASE}/emails", payload, {"Authorization": f"Bearer {config.RESEND_API_KEY}"})
+    if attachments:
+        import base64
+
+        payload["attachments"] = [
+            {"filename": att_name, "content": base64.b64encode(att_data).decode("ascii")} for att_name, att_data in attachments
+        ]
+    return _post_json(
+        f"{RESEND_BASE}/emails", payload, {"Authorization": f"Bearer {config.RESEND_API_KEY}"},
+        timeout=120 if attachments else 10,
+    )
 
 # --------------------------------------------------------------------------- #
 # branded email layout (table-based + inline CSS so Gmail / Outlook / phones render it)

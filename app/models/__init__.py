@@ -18,6 +18,7 @@ from models.submission import ContactSubmission, ContactReply, CareerApplication
 from models.page import Page, PageBlock, BlockType, PageStatus
 from models.country_showcase import CountryShowcase
 from models.company_app import CompanyApp
+from models.db_backup import BackupSettings, DbBackup
 
 __all__ = [
     # admin users
@@ -51,4 +52,7 @@ __all__ = [
     "PageStatus",
     "CountryShowcase",
     "CompanyApp",
+    # database admin
+    "BackupSettings",
+    "DbBackup",
 ]

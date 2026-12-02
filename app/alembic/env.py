@@ -24,6 +24,7 @@ from models import (  # noqa: F401
     site_settings,
     submission,
     audit_log,
+    db_backup,
 )
 
 config = context.config

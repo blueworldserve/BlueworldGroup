@@ -144,6 +144,24 @@ CRON_SECRET = os.getenv("CRON_SECRET")
 DISABLE_SCHEDULER = os.getenv("DISABLE_SCHEDULER", "").lower() == "true"
 
 
+# --- Database backups (superuser "Database" section in the CMS) ---------------------------------------------
+# Where backup files are written on the server. Hosts like Railway/Render wipe the disk on every deploy, so the emailed
+# copy is the real backup; this folder only keeps the newest few for quick download.
+BACKUP_DIR = os.getenv("BACKUP_DIR", "./backups")
+BACKUP_KEEP_FILES = int(os.getenv("BACKUP_KEEP_FILES", "3"))
+# The backup holds applicants' details, resumes (older ones) and staff password hashes, so it is emailed ONLY when it is
+# encrypted: set a long random password here (AES-256 zip). You need the same password to open or restore a backup.
+BACKUP_ZIP_PASSWORD = os.getenv("BACKUP_ZIP_PASSWORD", "")
+# Set to "true" to allow emailing an UNENCRYPTED backup (not recommended).
+BACKUP_ALLOW_UNENCRYPTED = os.getenv("BACKUP_ALLOW_UNENCRYPTED", "").lower() == "true"
+# Backups bigger than this are not attached (a notice is emailed instead; download it from the CMS).
+BACKUP_MAX_EMAIL_MB = int(os.getenv("BACKUP_MAX_EMAIL_MB", "15"))
+# The scheduled backup runs once it is due and the Lagos hour has reached this (0-23).
+BACKUP_HOUR = int(os.getenv("BACKUP_HOUR", "3"))
+# Comma-separated tables to leave out of backups (e.g. analytics_events if it grows huge).
+BACKUP_SKIP_TABLES = {t.strip() for t in os.getenv("BACKUP_SKIP_TABLES", "").split(",") if t.strip()}
+# Set to "true" to turn off the scheduled backup (manual download / email still work).
+DISABLE_BACKUP_SCHEDULE = os.getenv("DISABLE_BACKUP_SCHEDULE", "").lower() == "true"
 
 
 if not DATABASE_URL:

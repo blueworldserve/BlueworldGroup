@@ -25,6 +25,7 @@ import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminBlogRouteImport } from './routes/admin.blog'
 import { Route as AdminBusinessUnitsRouteImport } from './routes/admin.business-units'
 import { Route as AdminCountryShowcaseRouteImport } from './routes/admin.country-showcase'
+import { Route as AdminDatabaseRouteImport } from './routes/admin.database'
 import { Route as AdminHeroSlidesRouteImport } from './routes/admin.hero-slides'
 import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
@@ -125,6 +126,11 @@ const AdminBusinessUnitsRoute = AdminBusinessUnitsRouteImport.update({
 const AdminCountryShowcaseRoute = AdminCountryShowcaseRouteImport.update({
   id: '/admin/country-showcase',
   path: '/admin/country-showcase',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminDatabaseRoute = AdminDatabaseRouteImport.update({
+  id: '/admin/database',
+  path: '/admin/database',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminHeroSlidesRoute = AdminHeroSlidesRouteImport.update({
@@ -249,6 +255,7 @@ export interface FileRoutesByFullPath {
   '/admin/blog': typeof AdminBlogRoute
   '/admin/business-units': typeof AdminBusinessUnitsRoute
   '/admin/country-showcase': typeof AdminCountryShowcaseRoute
+  '/admin/database': typeof AdminDatabaseRoute
   '/admin/hero-slides': typeof AdminHeroSlidesRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/login': typeof AdminLoginRoute
@@ -288,6 +295,7 @@ export interface FileRoutesByTo {
   '/admin/blog': typeof AdminBlogRoute
   '/admin/business-units': typeof AdminBusinessUnitsRoute
   '/admin/country-showcase': typeof AdminCountryShowcaseRoute
+  '/admin/database': typeof AdminDatabaseRoute
   '/admin/hero-slides': typeof AdminHeroSlidesRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/login': typeof AdminLoginRoute
@@ -328,6 +336,7 @@ export interface FileRoutesById {
   '/admin/blog': typeof AdminBlogRoute
   '/admin/business-units': typeof AdminBusinessUnitsRoute
   '/admin/country-showcase': typeof AdminCountryShowcaseRoute
+  '/admin/database': typeof AdminDatabaseRoute
   '/admin/hero-slides': typeof AdminHeroSlidesRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/login': typeof AdminLoginRoute
@@ -369,6 +378,7 @@ export interface FileRouteTypes {
     | '/admin/blog'
     | '/admin/business-units'
     | '/admin/country-showcase'
+    | '/admin/database'
     | '/admin/hero-slides'
     | '/admin/jobs'
     | '/admin/login'
@@ -408,6 +418,7 @@ export interface FileRouteTypes {
     | '/admin/blog'
     | '/admin/business-units'
     | '/admin/country-showcase'
+    | '/admin/database'
     | '/admin/hero-slides'
     | '/admin/jobs'
     | '/admin/login'
@@ -447,6 +458,7 @@ export interface FileRouteTypes {
     | '/admin/blog'
     | '/admin/business-units'
     | '/admin/country-showcase'
+    | '/admin/database'
     | '/admin/hero-slides'
     | '/admin/jobs'
     | '/admin/login'
@@ -487,6 +499,7 @@ export interface RootRouteChildren {
   AdminBlogRoute: typeof AdminBlogRoute
   AdminBusinessUnitsRoute: typeof AdminBusinessUnitsRoute
   AdminCountryShowcaseRoute: typeof AdminCountryShowcaseRoute
+  AdminDatabaseRoute: typeof AdminDatabaseRoute
   AdminHeroSlidesRoute: typeof AdminHeroSlidesRoute
   AdminJobsRoute: typeof AdminJobsRoute
   AdminLoginRoute: typeof AdminLoginRoute
@@ -624,6 +637,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/country-showcase'
       fullPath: '/admin/country-showcase'
       preLoaderRoute: typeof AdminCountryShowcaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/database': {
+      id: '/admin/database'
+      path: '/admin/database'
+      fullPath: '/admin/database'
+      preLoaderRoute: typeof AdminDatabaseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/hero-slides': {
@@ -791,6 +811,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminBlogRoute: AdminBlogRoute,
   AdminBusinessUnitsRoute: AdminBusinessUnitsRoute,
   AdminCountryShowcaseRoute: AdminCountryShowcaseRoute,
+  AdminDatabaseRoute: AdminDatabaseRoute,
   AdminHeroSlidesRoute: AdminHeroSlidesRoute,
   AdminJobsRoute: AdminJobsRoute,
   AdminLoginRoute: AdminLoginRoute,

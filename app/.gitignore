@@ -94,3 +94,6 @@ Thumbs.db
 *.bak
 *.tmp
 *.pid*.zip
+
+# database backups written by the CMS (core/db_backup.py)
+backups/

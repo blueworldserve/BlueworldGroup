@@ -40,10 +40,29 @@ def _mailbox_loop() -> None:
         time.sleep(max(60, config.IMAP_POLL_SECONDS))
 
 
+def _backup_loop() -> None:
+    """Checks every 15 minutes whether a database backup is due (every N days, set in the CMS; default 14).
+    The schedule lives in the database, so restarts and redeploys never reset it."""
+    from core import db_backup
+
+    time.sleep(45)  # let the app finish starting (migrations create the settings table)
+    while True:
+        try:
+            result = db_backup.run_scheduled_if_due(respect_hour=True)
+            if result:
+                logger.info("Scheduled database backup done: %s (emailed=%s)", result["filename"], result["emailed"])
+        except Exception:
+            logger.exception("Scheduled database backup failed")
+        time.sleep(15 * 60)
+
+
 def start_scheduler() -> None:
     if config.DISABLE_SCHEDULER:
         logger.info("Scheduler disabled (DISABLE_SCHEDULER=true).")
         return
+    if not config.DISABLE_BACKUP_SCHEDULE:
+        threading.Thread(target=_backup_loop, name="backup-scheduler", daemon=True).start()
+        logger.info("Database backup scheduler started (checks every 15 min; interval is set in the CMS).")
     threading.Thread(target=_loop, name="digest-scheduler", daemon=True).start()
     from core import mailbox
 

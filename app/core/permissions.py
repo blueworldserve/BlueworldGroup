@@ -50,7 +50,10 @@ READ_ROLES: dict[str, tuple[R, ...]] = {
     "settings":           _E,
     "access-requests":    (R.admin,),
     "audit":              (R.admin,),
+    "database":           (),          # superuser only (see SUPERUSER_ONLY): no role is listed on purpose
 }
+# Sections that even a plain admin never sees. Only the superuser (Master Key) does.
+SUPERUSER_ONLY = frozenset({"database"})
 # Every key the CMS menu knows about ("dashboard" and anything unlisted is open to all roles).
 SECTION_KEYS = ("dashboard",) + tuple(READ_ROLES)
 
@@ -81,6 +84,8 @@ def writable_resources(role: R, is_superuser: bool = False) -> list[str]:
 
 
 def readable_resources(role: R, is_superuser: bool = False) -> list[str]:
-    if is_superuser or role == R.admin:
+    if is_superuser:
         return list(SECTION_KEYS)
-    return [k for k in SECTION_KEYS if role in READ_ROLES.get(k, ALL_ROLES)]
+    if role == R.admin:
+        return [k for k in SECTION_KEYS if k not in SUPERUSER_ONLY]
+    return [k for k in SECTION_KEYS if k not in SUPERUSER_ONLY and role in READ_ROLES.get(k, ALL_ROLES)]

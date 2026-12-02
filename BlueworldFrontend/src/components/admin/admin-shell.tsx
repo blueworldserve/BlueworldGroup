@@ -23,6 +23,7 @@ import {
   BarChart3,
   Reply,
   AppWindow,
+  Database,
 } from "lucide-react";
 import { getAdminUser, logout, refreshAdminUser, useAdminUser } from "@/hooks/use-admin-auth";
 import { apiFetch } from "@/lib/api";
@@ -56,6 +57,7 @@ export const ADMIN_NAV = [
   { key: "analytics", label: "Analytics", to: "/admin/analytics", icon: BarChart3 },
   { key: "company-apps-admin", label: "Company Apps", to: "/admin/apps", icon: AppWindow },
   { key: "audit", label: "Audit Log", to: "/admin/audit", icon: ScrollText },
+  { key: "database", label: "Database", to: "/admin/database", icon: Database },
   { key: "settings", label: "Site Settings", to: "/admin/settings", icon: Settings },
 ] as const;
 

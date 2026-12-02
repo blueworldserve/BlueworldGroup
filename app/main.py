@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from core import config
-from routers import auth, cms_public, public_writes, admin_audit, admin_business_units, admin_media, admin_settings, admin_submissions, pages, internal, analytics
+from routers import auth, cms_public, public_writes, admin_audit, admin_db, admin_business_units, admin_media, admin_settings, admin_submissions, pages, internal, analytics
 from routers.admin_generic import make_admin_crud_router
 
 from models.hero_slide import HeroSlide
@@ -117,6 +117,7 @@ app.include_router(admin_media.router)
 app.include_router(admin_settings.router)
 app.include_router(admin_submissions.router)
 app.include_router(admin_audit.router)
+app.include_router(admin_db.router)
 app.include_router(internal.router)
 app.include_router(analytics.public_router)
 app.include_router(analytics.admin_router)
