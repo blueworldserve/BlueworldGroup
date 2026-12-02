@@ -1,16 +1,26 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { CatalogManager, type CatalogGroup } from "@/components/admin/catalog-manager";
-import { deleteAdminPage, listAdminPages } from "@/lib/pages-admin";
+import { createAdminPage, deleteAdminPage, listAdminPages } from "@/lib/pages-admin";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import type { CmsPage } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/pages/")({
   component: AdminPagesList,
 });
+
+// The top banner of these site pages is edited through a CMS page with the same path. Whatever is left blank keeps the built-in text.
+const BANNER_PAGES = [
+  { slug: "about", label: "About", eyebrow: "About us", title: "A cosmetics house built in Lagos, for the world", description: "10 years of formulating, filling and shipping personal care from Nigeria - with the same rule on day one and today: make it properly or do not ship it." },
+  { slug: "business", label: "Brands", eyebrow: "Brands", title: "Our brands, one factory floor", description: "Each division owns its own chemistry, packaging and audience, all produced, tested and filled at our Obadore, Igando, Lagos manufacturing Company." },
+  { slug: "products", label: "Products", eyebrow: "Products", title: "The full Blueworld range", description: "Skincare, hygiene, haircare and fragrance, formulated, filled and shipped from Lagos." },
+  { slug: "blog", label: "Blog", eyebrow: "Blog", title: "Notes from the lab and the line", description: "Formulation science, quality standards and company news, written by the people doing the work." },
+  { slug: "career", label: "Careers", eyebrow: "Career", title: "Work where the product is actually made", description: "We hire chemists, machine operators, QA analysts and commercial people who care about doing manufacturing properly." },
+  { slug: "contact", label: "Contact", eyebrow: "Contact", title: "Talk to the people who make it", description: "Distribution, private label, contract manufacturing or export, send us the detail and the right desk will answer." },
+] as const;
 
 const needsAttention = (p: CmsPage) => !p.heroImage || !p.description;
 
@@ -33,6 +43,34 @@ function AdminPagesList() {
   }, [isError]);
 
   const pages = [...(data ?? [])].sort((a, b) => a.slug.localeCompare(b.slug));
+  const queryClient = useQueryClient();
+  const [creating, setCreating] = useState<string | null>(null);
+
+  const openBanner = async (banner: (typeof BANNER_PAGES)[number]) => {
+    const existing = pages.find((p) => p.slug === banner.slug);
+    if (existing) {
+      void navigate({ to: "/admin/pages/$pageId", params: { pageId: existing.id } });
+      return;
+    }
+    setCreating(banner.slug);
+    try {
+      // Starts as a draft with the current wording, so nothing on the site changes until you add a photo and publish.
+      const created = await createAdminPage({
+        slug: banner.slug,
+        title: banner.title,
+        eyebrow: banner.eyebrow,
+        description: banner.description,
+        status: "draft",
+        blocks: [],
+      });
+      await queryClient.invalidateQueries({ queryKey: ["admin", "pages"] });
+      void navigate({ to: "/admin/pages/$pageId", params: { pageId: created.id } });
+    } catch {
+      toast.error("Could not set up that banner. Please try again.");
+    } finally {
+      setCreating(null);
+    }
+  };
 
   return (
     <AdminShell
@@ -42,6 +80,34 @@ function AdminPagesList() {
       {isLoading ? (
         <div className="rounded-2xl border border-border bg-card py-10 text-center text-sm text-muted-foreground">Loading pages…</div>
       ) : (
+        <>
+        <div className="mb-8 rounded-2xl border border-border bg-card p-5 shadow-card">
+          <h2 className="font-display text-base font-bold text-primary-deep">Page banners</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Change the top photo and wording of a main page. Open one, set the photos, then switch it to Published.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {BANNER_PAGES.map((banner) => {
+              const existing = pages.find((p) => p.slug === banner.slug);
+              return (
+                <button
+                  key={banner.slug}
+                  type="button"
+                  disabled={creating !== null}
+                  onClick={() => void openBanner(banner)}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-3 text-left transition-colors hover:bg-primary-soft disabled:opacity-60"
+                >
+                  <span>
+                    <span className="block text-sm font-semibold text-primary-deep">{banner.label}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {creating === banner.slug ? "Setting up…" : existing ? (existing.status === "published" ? "Live, edit banner" : "Draft, edit banner") : "Not set up, tap to start"}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
         <CatalogManager<CmsPage>
           items={pages}
           singular="Page"
@@ -68,6 +134,7 @@ function AdminPagesList() {
             await refetch();
           }}
         />
+        </>
       )}
     </AdminShell>
   );

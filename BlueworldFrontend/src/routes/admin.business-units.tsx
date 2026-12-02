@@ -46,7 +46,7 @@ const fields: CatalogField<BusinessUnit>[] = [
   {
     name: "readMoreUrl",
     label: "\"Read More\" link (optional)",
-    help: "Paste the brand's own website, e.g. https://vivon.ng. A Read More button appears on the brand card only when this is filled. Leave blank to hide it.",
+    help: "Paste the brand's own website, e.g. vivon.ng. The Read More button opens that website in a new tab (it is never added after blueworldcosmetics.ng). To link to a page on this site instead, start with a slash, like /contact. Leave blank to hide the button.",
   },
   { name: "accent", label: "Colour Theme", type: "select", options: ["blue", "orange"], help: "Which brand colour is used for highlights on this brand's page.", half: true },
   { name: "order", label: "Display Order", type: "number", help: "Lower numbers appear first on the homepage.", half: true },

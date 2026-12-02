@@ -24,7 +24,7 @@ import {
   Reply,
   AppWindow,
 } from "lucide-react";
-import { getAdminUser, logout, useAdminUser } from "@/hooks/use-admin-auth";
+import { getAdminUser, logout, refreshAdminUser, useAdminUser } from "@/hooks/use-admin-auth";
 import { apiFetch } from "@/lib/api";
 import { BrandGlobe } from "@/components/brand/brand-globe";
 import { cn } from "@/lib/utils";
@@ -39,24 +39,24 @@ let sidebarScrollTop = 0;
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export const ADMIN_NAV = [
-  { label: "Dashboard", to: "/admin", icon: LayoutDashboard },
-  { label: "Inbox", to: "/admin/inbox", icon: Inbox },
-  { label: "Hero Slides", to: "/admin/hero-slides", icon: Sparkles },
-  { label: "Brands", to: "/admin/business-units", icon: Layers },
-  { label: "Pages", to: "/admin/pages", icon: FileText },
-  { label: "Country Showcase", to: "/admin/country-showcase", icon: Globe2 },
-  { label: "Products", to: "/admin/products", icon: Package },
-  { label: "Team", to: "/admin/team", icon: Users },
-  { label: "Blog Posts", to: "/admin/blog", icon: Newspaper },
-  { label: "Jobs", to: "/admin/jobs", icon: Briefcase },
-  { label: "Applications", to: "/admin/applications", icon: ClipboardList },
-  { label: "Responses", to: "/admin/responses", icon: Reply },
-  { label: "Media", to: "/admin/media", icon: Images },
-  { label: "Access Requests", to: "/admin/access-requests", icon: UserCheck },
-  { label: "Analytics", to: "/admin/analytics", icon: BarChart3 },
-  { label: "Company Apps", to: "/admin/apps", icon: AppWindow },
-  { label: "Audit Log", to: "/admin/audit", icon: ScrollText },
-  { label: "Site Settings", to: "/admin/settings", icon: Settings },
+  { key: "dashboard", label: "Dashboard", to: "/admin", icon: LayoutDashboard },
+  { key: "inbox", label: "Inbox", to: "/admin/inbox", icon: Inbox },
+  { key: "hero-slides", label: "Hero Slides", to: "/admin/hero-slides", icon: Sparkles },
+  { key: "business-units", label: "Brands", to: "/admin/business-units", icon: Layers },
+  { key: "pages", label: "Pages", to: "/admin/pages", icon: FileText },
+  { key: "country-showcases", label: "Country Showcase", to: "/admin/country-showcase", icon: Globe2 },
+  { key: "products", label: "Products", to: "/admin/products", icon: Package },
+  { key: "team", label: "Team", to: "/admin/team", icon: Users },
+  { key: "blog-posts", label: "Blog Posts", to: "/admin/blog", icon: Newspaper },
+  { key: "jobs", label: "Jobs", to: "/admin/jobs", icon: Briefcase },
+  { key: "applications", label: "Applications", to: "/admin/applications", icon: ClipboardList },
+  { key: "responses", label: "Responses", to: "/admin/responses", icon: Reply },
+  { key: "media", label: "Media", to: "/admin/media", icon: Images },
+  { key: "access-requests", label: "Access Requests", to: "/admin/access-requests", icon: UserCheck },
+  { key: "analytics", label: "Analytics", to: "/admin/analytics", icon: BarChart3 },
+  { key: "company-apps-admin", label: "Company Apps", to: "/admin/apps", icon: AppWindow },
+  { key: "audit", label: "Audit Log", to: "/admin/audit", icon: ScrollText },
+  { key: "settings", label: "Site Settings", to: "/admin/settings", icon: Settings },
 ] as const;
 
 export function AdminShell({
@@ -80,6 +80,10 @@ export function AdminShell({
 
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => setHydrated(true), []);
+  // Pick up role changes and the list of sections this person may see.
+  useEffect(() => {
+    if (hydrated) void refreshAdminUser();
+  }, [hydrated]);
 
   useEffect(() => {
     if (hydrated && !user && !getAdminUser()) void navigate({ to: "/admin/login" });
@@ -155,16 +159,15 @@ export function AdminShell({
     );
   }
 
-  // Only admins (and the superuser) ever see Access Requests and the Audit Log.
-  // Used by BOTH the desktop sidebar and the mobile menu below.
-  const canManageAccess = session.role === "admin" || session.isSuperuser === true;
-  // Applicants' details and resumes are personal data: only admins, editors and HR see them.
-  const canSeeApplications = canManageAccess || session.role === "editor" || session.role === "hr";
-  const navItems = ADMIN_NAV.filter((item) => {
-    if (item.to === "/admin/access-requests" || item.to === "/admin/audit") return canManageAccess;
-    if (item.to === "/admin/applications" || item.to === "/admin/responses") return canSeeApplications;
-    return true;
-  });
+  // The server says which sections this person may see. Until it has answered, only the Dashboard shows.
+  // A section outside their duties is not shown at all (not greyed out), and typing its address shows a notice.
+  const readable = session.readable ?? null;
+  const canSee = (key: string) => (readable ? readable.includes(key) : key === "dashboard");
+  const navItems = ADMIN_NAV.filter((item) => canSee(item.key));
+  const current = [...ADMIN_NAV]
+    .filter((item) => (item.to === "/admin" ? pathname === "/admin" : pathname.startsWith(item.to)))
+    .sort((x, y) => y.to.length - x.to.length)[0];
+  const blocked = !!readable && !!current && !canSee(current.key);
 
   return (
     <div className="flex min-h-dvh bg-secondary">
@@ -386,7 +389,19 @@ export function AdminShell({
 
         <main className="min-w-0 flex-1 pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-4 sm:pb-6 sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:pt-6">
           {description && <p className="mb-4 text-sm text-muted-foreground sm:hidden">{description}</p>}
-          {children}
+          {blocked ? (
+            <div className="grid min-h-[40dvh] place-items-center text-center">
+              <div className="max-w-sm">
+                <p className="font-display text-lg font-bold text-primary-deep">This section isn't part of your role</p>
+                <p className="mt-2 text-sm text-muted-foreground">Your menu only shows the sections you work on.</p>
+                <Link to="/admin" className="mt-4 inline-block rounded-xl bg-primary-deep px-4 py-2 text-sm font-semibold text-primary-foreground">
+                  Back to dashboard
+                </Link>
+              </div>
+            </div>
+          ) : (
+            children
+          )}
         </main>
       </div>
     </div>

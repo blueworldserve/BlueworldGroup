@@ -1,3 +1,4 @@
+import logging
 import os
 import re
 
@@ -8,6 +9,7 @@ from sqlalchemy.orm import Session
 from core.deps import get_db
 from core.job_window import is_job_live
 from core.limiter import limiter
+from core.resume_storage import ResumeStorageError, upload_resume
 from core.notify import notify_applications_if_threshold, notify_new_contact, sync_newsletter_signup
 from models.job_posting import JobPosting
 from models.submission import (
@@ -19,6 +21,7 @@ from models.submission import (
 from schemas.submission import ContactSubmissionIn, NewsletterSignupIn
 
 router = APIRouter(tags=["public-writes"])
+log = logging.getLogger(__name__)
 
 # How many times one person (same email) may apply for the same role. Set to 1 for "once only".
 # The Careers form mentions this number, so change it there too (MAX_APPLICATIONS_PER_ROLE).
@@ -96,7 +99,14 @@ def submit_application(
         content_type, magic = _RESUME_TYPES[ext]
         if not data.startswith(magic):
             raise HTTPException(415, "That file doesn't look like a real PDF or Word document.")
-        resume_row = CareerApplicationFile(filename=name, content_type=content_type, size=len(data), data=data)
+        # Private Cloudinary storage. If it is down we keep the file in the database instead, so no application is lost.
+        try:
+            resume_row = CareerApplicationFile(
+                filename=name, content_type=content_type, size=len(data), storage_id=upload_resume(data, ext)
+            )
+        except ResumeStorageError:
+            log.exception("Cloudinary resume upload failed, saving it in the database instead")
+            resume_row = CareerApplicationFile(filename=name, content_type=content_type, size=len(data), data=data)
 
     # 2. Is the role open, and is this person within the limit?
     job = db.query(JobPosting).filter(JobPosting.slug == slug).first()

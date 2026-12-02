@@ -7,7 +7,7 @@ from core.audit import ACTIVITY, record
 from core.deps import get_db
 from core.public_cache import Entry, get_cached, make_entry, respond
 from db.session import SessionLocal
-from core.permissions import require_admin, require_read, require_write
+from core.permissions import require_admin, require_read_of, require_write
 from models.admin_user import AdminUser
 from models.page import Page, PageBlock, PageStatus
 from schemas.page import PageOut, PageCreate
@@ -36,12 +36,12 @@ async def get_page(slug: str, request: Request):
 
 
 @admin_router.get("", response_model=list[PageOut])
-def list_pages(db: Session = Depends(get_db), _=Depends(require_read)):
+def list_pages(db: Session = Depends(get_db), _=Depends(require_read_of("pages"))):
     return db.query(Page).order_by(Page.slug).all()
 
 
 @admin_router.get("/{page_id}", response_model=PageOut)
-def get_admin_page(page_id: uuid.UUID, db: Session = Depends(get_db), _=Depends(require_read)):
+def get_admin_page(page_id: uuid.UUID, db: Session = Depends(get_db), _=Depends(require_read_of("pages"))):
     page = db.query(Page).filter(Page.id == page_id).first()
     if not page:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Page not found")

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from core.audit import ACTIVITY, diff, label, record, snapshot
 from core.deps import get_db
-from core.permissions import require_read, require_write
+from core.permissions import require_read_of, require_write
 from models.admin_user import AdminUser
 
 
@@ -24,7 +24,7 @@ def make_admin_crud_router(
     @router.get("", response_model=list[schema_out])
     def list_items(
         db: Session = Depends(get_db),
-        _=Depends(require_read),
+        _=Depends(require_read_of(resource)),
     ):
         return db.query(model).all()
 

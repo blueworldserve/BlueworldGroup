@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session, joinedload
 
 from core.deps import get_db, require_role
+from core.permissions import require_read_of
 from models.admin_user import AdminRole
 from models.page import Page, PageBlock
 from schemas.page import PageOut, PageInput
@@ -48,7 +49,7 @@ def _apply_input(page: Page, payload: PageInput, db: Session):
 @router.get("", response_model=list[PageOut])
 def list_pages(
     db: Session = Depends(get_db),
-    _admin=Depends(require_role(AdminRole.admin, AdminRole.editor, AdminRole.viewer)),
+    _admin=Depends(require_read_of("pages")),
 ):
     pages = db.query(Page).options(joinedload(Page.blocks)).all()
     return [_to_out(p) for p in pages]
@@ -58,7 +59,7 @@ def list_pages(
 def get_page(
     page_id: str,
     db: Session = Depends(get_db),
-    _admin=Depends(require_role(AdminRole.admin, AdminRole.editor, AdminRole.viewer)),
+    _admin=Depends(require_read_of("pages")),
 ):
     page = (
         db.query(Page)

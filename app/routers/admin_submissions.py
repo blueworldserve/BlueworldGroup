@@ -7,8 +7,9 @@ from sqlalchemy.orm import Session, undefer
 
 from core.audit import ACTIVITY, record
 from core.deps import get_db
-from core.permissions import require_applications_access, require_read, require_write
+from core.permissions import require_applications_access, require_read_of, require_write
 from core import config, mailbox
+from core.resume_storage import ResumeStorageError, delete_resume, fetch_resume
 from core.notify import (
     NotConfigured,
     NotifyError,
@@ -46,7 +47,7 @@ from schemas.submission import (
 router = APIRouter(prefix="/admin/submissions", tags=["admin-submissions"])
 
 # Everyone with CMS access can READ the inbox; only admins/editors/sales can change it or reply.
-_can_view = require_read
+_can_view = require_read_of("inbox")
 _can_manage = require_write("inbox")
 
 
@@ -214,12 +215,21 @@ def download_resume(
         .filter(CareerApplicationFile.id == application.resume.id)
         .one()
     )
+    if file.storage_id:
+        try:
+            content = fetch_resume(file.storage_id)
+        except ResumeStorageError:
+            raise HTTPException(status.HTTP_502_BAD_GATEWAY, "The resume could not be fetched from storage. Please try again.")
+    elif file.data is not None:
+        content = file.data
+    else:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No resume on file for this application")
     verb = "viewed" if view else "downloaded"
     record(db, request, user, category=ACTIVITY, action="view_resume" if view else "download_resume", resource="applications",
            resource_id=application.id, summary=f"{user.email} {verb} the resume of {application.full_name} <{application.email}>")
     db.commit()
     return Response(
-        content=file.data,
+        content=content,
         media_type=file.content_type,
         headers={
             "Content-Disposition": f"attachment; filename*=UTF-8''{quote(file.filename)}",
@@ -314,8 +324,11 @@ def delete_application(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Application not found")
     record(db, request, user, category=ACTIVITY, action="delete_application", resource="applications", resource_id=application.id,
            summary=f"{user.email} deleted the application of {application.full_name} <{application.email}>")
-    db.delete(application)  # the resume goes with it
+    storage_id = application.resume.storage_id if application.resume else None
+    db.delete(application)  # the resume row goes with it
     db.commit()
+    if storage_id:
+        delete_resume(storage_id)
 
 
 # ------------------------- applicants' replies (HR) -------------------------- #

@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from core import event_buffer
 from core.deps import get_db
 from core.limiter import limiter
-from core.permissions import require_read
+from core.permissions import require_read_of
 from models.analytics_event import AnalyticsEvent as E
 from models.submission import CareerApplication, ContactSubmission, NewsletterSignup
 from schemas.analytics import (
@@ -103,7 +103,7 @@ def summary(
     since: datetime | None = Query(None),
     until: datetime | None = Query(None),
     db: Session = Depends(get_db),
-    _=Depends(require_read),
+    _=Depends(require_read_of("analytics")),
 ):
     now = datetime.now(timezone.utc)
     until = (until or now).astimezone(timezone.utc)
