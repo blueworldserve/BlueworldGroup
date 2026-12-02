@@ -246,6 +246,7 @@ export function formErrorMessage(err: unknown): string {
       if (field === "phone") return "Please check your phone number.";
       return "Please check your details and try again.";
     }
+    if (err.status === 503) return "We are very busy right now. Please wait a few seconds and try again.";
     return "Something went wrong on our side. Please try again shortly.";
   }
   return "We couldn't reach the server. Check your connection and try again.";

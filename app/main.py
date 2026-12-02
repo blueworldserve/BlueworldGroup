@@ -16,6 +16,7 @@ from models.company_app import CompanyApp
 
 
 from sqlalchemy import text
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from schemas.hero_slide import HeroSlideOut, HeroSlideCreate
 from schemas.product import ProductOut, ProductCreate
 from schemas.team_member import TeamMemberOut, TeamMemberCreate
@@ -29,6 +30,7 @@ from schemas.company_app import CompanyAppOut, CompanyAppCreate
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from core.limiter import limiter
+from core import event_buffer
 from db.session import engine
 
 import os
@@ -70,7 +72,7 @@ async def add_security_headers(request, call_next):
     if path.startswith(("/admin", "/auth")):
         # Private data: no browser, proxy or CDN may keep a copy.
         response.headers["Cache-Control"] = "no-store"
-    elif request.method == "GET" and path.startswith("/cms/") and response.status_code == 200:
+    elif request.method == "GET" and path.startswith("/cms/") and response.status_code in (200, 304):
         # Public content: a CDN may reuse it for 60s and, if this API is down, serve the last copy for a day.
         # max-age=0 keeps browsers asking, so the CMS shows an edit straight after saving.
         response.headers.setdefault(
@@ -93,6 +95,19 @@ app.add_middleware(
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+@app.exception_handler(PoolTimeoutError)
+async def database_busy(request: Request, exc: PoolTimeoutError):
+    """Every database connection stayed busy for the whole wait. Say so politely (and let the browser retry)
+    instead of showing a generic crash. Only forms and the CMS can reach this: the public pages do not use the database."""
+    logger.warning("Database pool exhausted on %s %s", request.method, request.url.path)
+    return JSONResponse(
+        {"detail": "We are very busy right now. Please try again in a few seconds."},
+        status_code=503,
+        headers={"Retry-After": "5"},
+    )
+
 
 app.include_router(auth.router)
 app.include_router(cms_public.router)
@@ -144,12 +159,20 @@ def run_startup_tasks():
         logger.exception("Superuser seed step failed on startup")
         # not re-raised: a missing superuser shouldn't take the whole app down
 
-    # 3. Start the daily applications roundup (2 PM Lagos time by default)
+    # 3. Start the background writer that saves visitor analytics in bulk (see core/event_buffer.py)
+    event_buffer.start()
+
+    # 4. Start the daily applications roundup (2 PM Lagos time by default)
     try:
         from core.scheduler import start_scheduler
         start_scheduler()
     except Exception:
         logger.exception("Scheduler failed to start")
+
+
+@app.on_event("shutdown")
+def save_pending_analytics():
+    event_buffer.stop()
 
 
 @app.api_route("/health", methods=["GET", "HEAD"])

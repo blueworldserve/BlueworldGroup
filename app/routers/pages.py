@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 
 from core.audit import ACTIVITY, record
 from core.deps import get_db
+from core.public_cache import Entry, get_cached, make_entry, respond
+from db.session import SessionLocal
 from core.permissions import require_admin, require_read, require_write
 from models.admin_user import AdminUser
 from models.page import Page, PageBlock, PageStatus
@@ -14,16 +16,23 @@ public_router = APIRouter(prefix="/cms/pages", tags=["pages"])
 admin_router = APIRouter(prefix="/admin/pages", tags=["admin:pages"])
 
 
-@public_router.get("/{slug:path}", response_model=PageOut)
-def get_page(slug: str, db: Session = Depends(get_db)):
-    page = (
-        db.query(Page)
-        .filter(Page.slug == slug, Page.status == PageStatus.published)
-        .first()
-    )
-    if not page:
+def _build_page(slug: str) -> Entry:
+    db = SessionLocal()
+    try:
+        page = db.query(Page).filter(Page.slug == slug, Page.status == PageStatus.published).first()
+        if not page:
+            return make_entry(b'{"detail":"Page not found"}', status=404)
+        return make_entry(PageOut.model_validate(page).model_dump_json(by_alias=True).encode())
+    finally:
+        db.close()
+
+
+@public_router.get("/{slug:path}")
+async def get_page(slug: str, request: Request):
+    if len(slug) > 200:  # no real page has a slug this long; do not let junk fill the cache
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Page not found")
-    return page
+    entry = await get_cached(f"page:{slug}", lambda: _build_page(slug))
+    return respond(request, entry)
 
 
 @admin_router.get("", response_model=list[PageOut])

@@ -30,3 +30,16 @@ def is_job_live(job, now: datetime | None = None) -> bool:
     if closes and now > closes:
         return False
     return True
+
+
+def next_transition(jobs, now: datetime | None = None) -> datetime | None:
+    """The soonest moment any of these jobs opens or closes (so a cached list is never kept past it)."""
+    now = now or datetime.now(LAGOS)
+    soonest: datetime | None = None
+    for job in jobs:
+        opens = _parse(job.posted_at, False)
+        closes = _parse(job.closes_at, True)
+        for moment in (opens, closes + timedelta(seconds=1) if closes else None):
+            if moment and moment > now and (soonest is None or moment < soonest):
+                soonest = moment
+    return soonest
