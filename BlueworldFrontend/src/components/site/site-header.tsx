@@ -59,12 +59,10 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Brands",
     to: "/business",
     mega: { eyebrow: "Our house", title: "Our brands", cta: "View Brands" },
-    blurb: "One manufacturing house. Pick a brand to see what it makes.",
+    blurb: "The brands of Blueworld Cosmetics Limited.",
     children: [
       { label: "Vivon", to: "/business/vivon" },
-      { label: "BlueCrystal", to: "/business/bluecrystal" },
-      { label: "Blow Right", to: "/business/blow-right" },
-      { label: "BlueFragrance", to: "/business/bluefragrance" },
+      { label: "Blue Fragrance", to: "/business/bluefragrance" },
       { label: "Blueworld Cosmetics", to: "/business/blueworld-cosmetics" },
     ],
   },
@@ -73,7 +71,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     label: "Blog",
     to: "/blog",
-    blurb: "News from the company, and what our research team is learning.",
+    blurb: "News and updates from Blueworld Cosmetics.",
     mega: { eyebrow: "Stories", title: "From the blog", cta: "Read the blog", slug: "blog", fallback: "blog.ingredients" },
     children: [
       { label: "Latest Posts", to: "/blog" },

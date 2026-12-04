@@ -17,12 +17,12 @@ export const Route = createFileRoute("/career")({
       {
         name: "description",
         content:
-          "Open roles in formulation, production, quality assurance and commercial at our Obadore, Igando, Lagos manufacturing organization.",
+          "Explore career opportunities at Blueworld Cosmetics Limited, Obadore, Alimosho, Lagos.",
       },
       { property: "og:title", content: "Careers | Blueworld Cosmetics" },
       {
         property: "og:description",
-        content: "Build cosmetics that reach millions of African households. See our open roles.",
+        content: "Join Blueworld Cosmetics Limited in Lagos. See our open roles.",
       },
     ],
   }),
@@ -30,10 +30,10 @@ export const Route = createFileRoute("/career")({
 });
 
 const PERKS = [
-  { title: "Made here, owned here", body: "Every product you work on is formulated, filled and shipped from our own organization." },
-  { title: "Real training budget", body: "Cosmetic science certifications, GMP training and conference travel are funded." },
-  { title: "Health cover", body: "HMO cover for you and immediate family from day one of confirmation." },
-  { title: "Growth on merit", body: "Line leads and QA supervisors are promoted from inside the factory, not hired around it." },
+  { title: "Safe and healthy workplace", body: "We are committed to a workplace where every employee is protected, respected, and able to work without risk to their health or wellbeing." },
+  { title: "Teamwork", body: "We achieve more together. We support one another, share knowledge, and work towards common goals across every department." },
+  { title: "Participatory decision-making", body: "Every voice counts. We encourage employees to contribute ideas, take part in decisions, and share ownership of the company's growth." },
+  { title: "Proactiveness & innovation", body: "We anticipate needs before they arise and keep exploring better ideas, processes, and products to stay ahead in the cosmetics industry." },
 ];
 
 function CareerPage() {
@@ -53,12 +53,12 @@ function CareerPage() {
         slug="career"
         eyebrow="Career"
         title="Work where the product is actually made"
-        description="We hire chemists, machine operators, QA analysts and commercial people who care about doing manufacturing properly."
+        description="Explore open roles at Blueworld Cosmetics Limited in Lagos."
         image="hero.factory"
       />
 
       <Section tone="muted">
-        <SectionHeading eyebrow="Why join" title="What you get working here" />
+        <SectionHeading eyebrow="Why join" title="How we work" />
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {PERKS.map((perk) => (
             <div key={perk.title} className="rounded-2xl border border-border bg-card p-6 shadow-card">

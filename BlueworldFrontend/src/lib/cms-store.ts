@@ -110,6 +110,10 @@ const CACHE_KEY = "bwc.cms.cache.v1";
 export type CmsPhase = "pending" | "cached" | "ready";
 
 let state: CmsState = INITIAL;
+/** What the server rendered (and what the browser must start from while hydrating, so both match). */
+let ssrState: CmsState = INITIAL;
+let ssrPhase: CmsPhase = "pending";
+let seeded = false;
 let dataSources: Record<CollectionKey, DataSource> = INITIAL_SOURCES;
 let phase: CmsPhase = "pending";
 let started = false;
@@ -158,6 +162,51 @@ function persist() {
 function sourced<T>(value: unknown, fallback: T): SourcedResult<T> {
   if (value == null || (Array.isArray(value) && value.length === 0)) return { data: fallback, isLive: false };
   return { data: value as T, isLive: true };
+}
+
+/**
+ * Builds a full CmsState from a /cms/bootstrap answer. An empty or missing list keeps the fallback,
+ * exactly like the browser-side loader does. Returns null when there is no answer at all.
+ */
+export function stateFromBundle(bundle: Record<string, unknown> | null | undefined, base: CmsState = INITIAL): CmsState | null {
+  if (!bundle || typeof bundle !== "object" || Array.isArray(bundle) || !("settings" in bundle)) return null;
+  const next: Record<string, unknown> = { ...base };
+  for (const key of Object.keys(RESOURCE_PATHS) as CollectionKey[]) {
+    next[key] = sourced(bundle[key], base[key]).data;
+  }
+  next["settings"] = sourced(bundle["settings"], base.settings).data;
+  return next as unknown as CmsState;
+}
+
+/** The built-in fallback content (only real company facts, see data/placeholder-content.ts). */
+export const FALLBACK_STATE: CmsState = INITIAL;
+
+/** The browser's current copy, once it has something real to show. Null before the first load finishes. */
+export function readyCmsState(): CmsState | null {
+  return phase === "pending" ? null : state;
+}
+
+/**
+ * Puts the content the server fetched into the store BEFORE the page renders, so the first HTML already
+ * holds the real text (names, bios, brands) instead of a loading skeleton. Safe to call on every render:
+ * in the browser it only acts once, before the store starts its own refresh cycle.
+ */
+export function seedCms(bundle: Record<string, unknown> | null | undefined): void {
+  const next = stateFromBundle(bundle);
+  if (!next) return;
+  if (typeof window !== "undefined" && (started || seeded)) return;
+  const sources = { ...INITIAL_SOURCES };
+  for (const key of Object.keys(RESOURCE_PATHS) as CollectionKey[]) {
+    const value = (bundle as Record<string, unknown>)[key];
+    if (Array.isArray(value) && value.length > 0) sources[key] = "live";
+  }
+  state = next;
+  ssrState = next;
+  ssrPhase = "ready";
+  phase = "ready";
+  dataSources = sources;
+  lastFetched = Date.now();
+  seeded = true;
 }
 
 async function loadAll() {
@@ -252,6 +301,14 @@ async function hydrate() {
   if (started || typeof window === "undefined") return;
   started = true;
 
+  if (seeded && !window.location.pathname.startsWith("/admin")) {
+    // The server already handed us fresh content: keep it, remember it, and only refresh on the normal 5 minute cycle.
+    lastAttempt = lastFetched;
+    persist();
+    startAutoRefresh();
+    return;
+  }
+
   const adminArea = window.location.pathname.startsWith("/admin");
   const cached = readCache();
   const usable = cached !== null && Date.now() - cached.savedAt < MAX_CACHE_AGE_MS;
@@ -283,7 +340,7 @@ function subscribe(listener: () => void) {
 }
 
 export function useCmsState(): CmsState {
-  return useSyncExternalStore(subscribe, () => state, () => INITIAL);
+  return useSyncExternalStore(subscribe, () => state, () => ssrState);
 }
 
 /** Increments whenever stored content changes. */
@@ -293,7 +350,7 @@ export function useCmsRevision(): number {
 
 /** Where the first load stands. Public pages show a skeleton only while this is "pending". */
 export function useCmsPhase(): CmsPhase {
-  return useSyncExternalStore(subscribe, () => phase, () => "pending" as CmsPhase);
+  return useSyncExternalStore(subscribe, () => phase, () => ssrPhase);
 }
 
 export function useCollection<K extends CollectionKey>(key: K): CmsState[K] {

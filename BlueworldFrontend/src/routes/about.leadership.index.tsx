@@ -6,20 +6,22 @@ import { CmsImage, EmptyBlock, Hl, LoadingBlock, PageHero, Section, SectionHeadi
 import { useTeamMembers, usePage } from "@/hooks/use-cms";
 import { HeroFlag } from "@/components/site/hero-context";
 import { memberSlug } from "@/lib/team-slug";
+import { loadCmsPage } from "@/lib/cms-ssr";
 
 export const Route = createFileRoute("/about/leadership/")({
+  loader: async ({ context }) => ({ page: await loadCmsPage("about/leadership", context.queryClient) }),
   head: () => ({
     meta: [
       { title: "Leadership | Blueworld Cosmetics" },
       {
         name: "description",
         content:
-          "Meet the executive team running manufacturing, brands, R&D and commercial operations at Blueworld Cosmetics.",
+          "Meet the leadership team of Blueworld Cosmetics Limited, led by Founder and Managing Director Ikenna Raphael Ekeagu, with the General Manager and heads of administration, HR, finance, IT and production.",
       },
       { property: "og:title", content: "Leadership | Blueworld Cosmetics" },
       {
         property: "og:description",
-        content: "The people accountable for every batch that leaves the Organization, and every brand that carries our name.",
+        content: "The leadership team of Blueworld Cosmetics Limited, Lagos, Nigeria.",
       },
     ],
   }),
@@ -28,7 +30,8 @@ export const Route = createFileRoute("/about/leadership/")({
 
 function LeadershipPage() {
   const { data, isLoading } = useTeamMembers();
-  const { data: page } = usePage("about/leadership");
+  const { page: initialPage } = Route.useLoaderData();
+  const { data: page } = usePage("about/leadership", initialPage);
   const members = [...(data ?? [])].sort((a, b) => a.order - b.order);
   const featured = members.find((m) => m.isFeatured);
   const rest = members.filter((m) => m.id !== featured?.id);

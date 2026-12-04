@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MapPin, X } from "lucide-react";
 import { HeroSlider } from "@/components/site/hero-slider";
 import { AppLink } from "@/components/site/app-link";
@@ -21,14 +21,14 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Blueworld Cosmetics | Nigerian Cosmetics Manufacturer" },
+      { title: "Blueworld Cosmetics Limited | Nigerian Cosmetics Manufacturer, Lagos" },
       {
         name: "description",
         content:
-          "Skincare, hygiene, haircare and fragrance manufactured in Lagos. Home of Vivon, BlueCrystal, Blow Right, BlueFragrance and Blueworld Cosmetics.",
+          "Blueworld Cosmetics Limited is a Nigerian cosmetics manufacturing and marketing company in Lagos. Home of Vivon and Blue Fragrance. God Is Our Strength.",
       },
-      { property: "og:title", content: "Blueworld Cosmetics" },
-      { property: "og:description", content: "Our brands. One Nigerian manufacturing house. God Is Our Strength." },
+      { property: "og:title", content: "Blueworld Cosmetics Limited" },
+      { property: "og:description", content: "A Nigerian cosmetics manufacturing and marketing company in Lagos. God Is Our Strength." },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -73,21 +73,14 @@ const fadeUp = {
 };
 
 function HomePage() {
-  // false while hydrating (matches the server HTML), true right after.
-  const mounted = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
   const slidesQ = useHeroSlides();
   const unitsQ = useBusinessUnits();
   const productsQ = useProducts();
   const postsQ = useBlogPosts();
-  const hold = { isLoading: true, data: undefined } as const;
-  const slides = mounted ? slidesQ : { ...slidesQ, ...hold };
-  const units = mounted ? unitsQ : { ...unitsQ, ...hold };
-  const products = mounted ? productsQ : { ...productsQ, ...hold };
-  const posts = mounted ? postsQ : { ...postsQ, ...hold };
+  const slides = slidesQ;
+  const units = unitsQ;
+  const products = productsQ;
+  const posts = postsQ;
   const countryShowcases = useCollection("countryShowcases");
   const markers = useReachMarkers();
   const reachData = useReachData();
@@ -101,7 +94,7 @@ function HomePage() {
     : null;
   const siteSettings = useSiteSettings().data;
   const foundedYear = (siteSettings?.foundedYear ?? "2014").trim();
-  const staffCount = (siteSettings?.staffCount ?? "500+").trim();
+  const staffCount = (siteSettings?.staffCount ?? "").trim();
   const brandCount = (units.data ?? []).length;
   const productCount = (products.data ?? []).length;
   const trust = TRUST.filter(
@@ -276,9 +269,9 @@ function HomePage() {
         <div className="grid items-stretch gap-6 lg:grid-cols-2">
           <motion.div {...fadeUp} className="flex flex-col rounded-3xl border border-border bg-card p-5 shadow-card lg:p-6">
             <p className="eyebrow">Where we ship</p>
-            <h3 className="mt-2 text-2xl font-bold text-primary-deep">Made in Nigeria, carried around the world</h3>
+            <h3 className="mt-2 text-2xl font-bold text-primary-deep">Made in Nigeria, shipped further</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              From our organization at Obadore, Igando, Lagos, Blueworld reaches households across {reachPhrase}. Tap a marker, or a market below.
+              Blueworld Cosmetics reaches customers across {reachPhrase}. Tap a marker, or a market below.
             </p>
             <div className="mt-4">
               <BrandGlobe
@@ -366,7 +359,7 @@ function HomePage() {
       <section className="bg-white px-5 py-16 lg:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHeading eyebrow="From the blog" title={<>News, research and <Hl>factory</Hl> notes</>} />
+            <SectionHeading eyebrow="From the blog" title={<>News and <Hl>updates</Hl></>} />
             <AppLink href="/blog" className="border-b border-accent pb-1 text-xs font-bold uppercase tracking-[0.18em] text-primary-deep hover:text-accent">
               All posts
             </AppLink>
@@ -517,7 +510,7 @@ function NewsletterBlock() {
   return (
     <Section tone="deep" className="py-16 lg:py-20">
       <div className="grid items-center gap-8 lg:grid-cols-2">
-        <SectionHeading invert eyebrow="Newsletter" title={<>Trade updates, new lines and <Hl>factory news</Hl></>} description="One email a month for distributors, retail partners and anyone who cares how the products are made." />
+        <SectionHeading invert eyebrow="Newsletter" title={<>News and updates from <Hl>Blueworld Cosmetics</Hl></>} description="Get news and updates from Blueworld Cosmetics Limited." />
         <form
           className="flex flex-col gap-3 sm:flex-row"
           onSubmit={async (e) => {

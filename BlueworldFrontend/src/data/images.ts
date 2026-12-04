@@ -9,8 +9,6 @@ import heroFactory from "@/assets/hero-factory.png";
 import heroBeauty from "@/assets/hero-beauty.jpg";
 import heroProducts from "@/assets/hero-products.png";
 import unitVivon from "@/assets/unit-vivon.jpg";
-import unitBlueCrystal from "@/assets/unit-bluecrystal.jpg";
-import unitBlowRight from "@/assets/unit-blowright.jpg";
 import unitBlueFragrance from "@/assets/unit-bluefragrance.jpg";
 import unitBlueWorld from "@/assets/unit-blueworld.jpg";
 import vivonFace from "@/assets/vivon-face.jpg";
@@ -30,8 +28,6 @@ export const LOCAL_IMAGES = {
   "hero.beauty": heroBeauty,
   "hero.products": heroProducts,
   "unit.vivon": unitVivon,
-  "unit.bluecrystal": unitBlueCrystal,
-  "unit.blow-right": unitBlowRight,
   "unit.bluefragrance": unitBlueFragrance,
   "unit.blueworld-cosmetics": unitBlueWorld,
   "vivon.face": vivonFace,

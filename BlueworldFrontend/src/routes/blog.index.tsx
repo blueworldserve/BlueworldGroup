@@ -22,7 +22,7 @@ export const Route = createFileRoute("/blog/")({
       {
         name: "description",
         content:
-          "Formulation science, manufacturing standards and company news from the Blueworld Cosmetics team in Lagos.",
+          "News and updates from Blueworld Cosmetics Limited, Lagos, Nigeria.",
       },
       { property: "og:title", content: "Blog & News | Blueworld Cosmetics" },
       {
@@ -48,8 +48,8 @@ function BlogIndexPage() {
       <CmsPageHero
         slug="blog"
         eyebrow="Blog"
-        title="Notes from the lab and the line"
-        description="Formulation science, quality standards and company news, written by the people doing the work."
+        title="News and updates"
+        description="News and updates from Blueworld Cosmetics Limited."
         image="blog.ingredients"
       />
 

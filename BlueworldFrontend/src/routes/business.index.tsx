@@ -14,12 +14,12 @@ export const Route = createFileRoute("/business/")({
       {
         name: "description",
         content:
-          "Our brands under one Lagos manufacturing house: Vivon skincare, BlueCrystal hygiene, Blow Right haircare, BlueFragrance and Blueworld Cosmetics essentials.",
+          "The brands of Blueworld Cosmetics Limited, a Lagos cosmetics manufacturer: Vivon skincare and personal care, Blue Fragrance perfumes and body mists, and Blueworld Cosmetics.",
       },
       { property: "og:title", content: "Our Brands | Blueworld Cosmetics" },
       {
         property: "og:description",
-        content: "Skincare, hygiene, haircare, fragrance and household essentials made in Nigeria.",
+        content: "Vivon, Blue Fragrance and Blueworld Cosmetics, made in Nigeria.",
       },
     ],
   }),
@@ -38,11 +38,11 @@ function BusinessIndexPage() {
         eyebrow="Brands"
         title={heroTitle}
         lockTitle
-        description="Each division owns its own chemistry, packaging and audience, all produced, tested and filled at our Obadore, Igando, Lagos manufacturing Company."
+        description="The brands of Blueworld Cosmetics Limited, a Nigerian cosmetics manufacturing and marketing company."
         image="hero.factory"
       />
       <Section>
-        <SectionHeading eyebrow="Our house of brands" title="Choose a division" />
+        <SectionHeading eyebrow="Our house of brands" title="Choose a brand" />
         <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {isLoading && <LoadingBlock label="Loading brands…" />}
           {units.map((unit) => (

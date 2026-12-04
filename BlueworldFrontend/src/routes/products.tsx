@@ -17,7 +17,7 @@ export const Route = createFileRoute("/products")({
       {
         name: "description",
         content:
-          "Browse the full range of skincare, hygiene, haircare and fragrance products from Vivon, BlueCrystal, Blow Right, BlueFragrance and Blueworld Cosmetics.",
+          "Browse the beauty, skincare, haircare, fragrance and personal care products of Blueworld Cosmetics Limited, including Vivon and Blue Fragrance.",
       },
       { property: "og:title", content: "Products - Blueworld Cosmetics" },
       {
@@ -102,7 +102,7 @@ function ProductsPage() {
         slug="products"
         eyebrow="Products"
         title="The full Blueworld range"
-        description="Skincare, hygiene, haircare and fragrance, formulated, filled and shipped from Lagos."
+        description="Products from the brands of Blueworld Cosmetics Limited."
         image="hero.products"
       />
 

@@ -2,29 +2,37 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { CmsImage, EmptyBlock, Section } from "@/components/site/primitives";
 import { RichParagraphs, splitParagraphs } from "@/components/site/rich-text";
 import { useBlogPosts } from "@/hooks/use-cms";
-import { BLOG_POSTS } from "@/data/placeholder-content";
+import { loadCmsState } from "@/lib/cms-ssr";
+import { SITE_NAME, absoluteUrl, articleJsonLd, jsonLd, shortText } from "@/lib/site-seo";
 
 export const Route = createFileRoute("/blog/$slug")({
-  loader: ({ params }) => {
-    const post = BLOG_POSTS.find((p) => p.slug === params.slug);
+  loader: async ({ params }) => {
+    const cms = await loadCmsState();
+    if (!cms) return null;
+    const post = cms.blogPosts.find((p) => p.slug === params.slug);
     if (!post) throw notFound();
-    return { title: post.title, excerpt: post.excerpt };
+    const { slug, title, excerpt, author, publishedAt, coverImage } = post;
+    return { slug, title, excerpt, author, publishedAt, coverImage };
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
-      return {
-        meta: [{ title: "Post not found | Blueworld Cosmetics" }, { name: "robots", content: "noindex" }],
-      };
+      return { meta: [{ title: `Blog | ${SITE_NAME}` }, { name: "robots", content: "noindex" }] };
     }
     const title = `${loaderData.title} | Blueworld Cosmetics`;
+    const description = shortText(loaderData.excerpt, 155);
+    const image = /^https:\/\//.test(loaderData.coverImage) ? loaderData.coverImage : null;
     return {
       meta: [
         { title },
-        { name: "description", content: loaderData.excerpt.slice(0, 155) },
+        { name: "description", content: description },
         { property: "og:title", content: title },
-        { property: "og:description", content: loaderData.excerpt.slice(0, 155) },
+        { property: "og:description", content: description },
         { property: "og:type", content: "article" },
+        { property: "og:url", content: absoluteUrl(`/blog/${loaderData.slug}`) },
+        { property: "article:published_time", content: loaderData.publishedAt },
+        ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
       ],
+      scripts: [jsonLd(articleJsonLd(loaderData))],
     };
   },
   component: BlogPostPage,

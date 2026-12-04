@@ -14,11 +14,11 @@ export const Route = createFileRoute("/admin/pages/")({
 
 // The top banner of these site pages is edited through a CMS page with the same path. Whatever is left blank keeps the built-in text.
 const BANNER_PAGES = [
-  { slug: "about", label: "About", eyebrow: "About us", title: "A cosmetics house built in Lagos, for the world", description: "10 years of formulating, filling and shipping personal care from Nigeria - with the same rule on day one and today: make it properly or do not ship it." },
-  { slug: "business", label: "Brands", eyebrow: "Brands", title: "Our brands, one factory floor", description: "Each division owns its own chemistry, packaging and audience, all produced, tested and filled at our Obadore, Igando, Lagos manufacturing Company." },
-  { slug: "products", label: "Products", eyebrow: "Products", title: "The full Blueworld range", description: "Skincare, hygiene, haircare and fragrance, formulated, filled and shipped from Lagos." },
-  { slug: "blog", label: "Blog", eyebrow: "Blog", title: "Notes from the lab and the line", description: "Formulation science, quality standards and company news, written by the people doing the work." },
-  { slug: "career", label: "Careers", eyebrow: "Career", title: "Work where the product is actually made", description: "We hire chemists, machine operators, QA analysts and commercial people who care about doing manufacturing properly." },
+  { slug: "about", label: "About", eyebrow: "About us", title: "A Nigerian cosmetics company built on faith, hard work and excellence", description: "Blueworld Cosmetics Limited was founded in 2014 and is based in Lagos, Nigeria. God Is Our Strength." },
+  { slug: "business", label: "Brands", eyebrow: "Brands", title: "Our brands", description: "The brands of Blueworld Cosmetics Limited, a Nigerian cosmetics manufacturing and marketing company." },
+  { slug: "products", label: "Products", eyebrow: "Products", title: "The full Blueworld range", description: "Products from the brands of Blueworld Cosmetics Limited." },
+  { slug: "blog", label: "Blog", eyebrow: "Blog", title: "News and updates", description: "News and updates from Blueworld Cosmetics Limited." },
+  { slug: "career", label: "Careers", eyebrow: "Career", title: "Work where the product is actually made", description: "Explore open roles at Blueworld Cosmetics Limited in Lagos." },
   { slug: "contact", label: "Contact", eyebrow: "Contact", title: "Talk to the people who make it", description: "Distribution, private label, contract manufacturing or export, send us the detail and the right desk will answer." },
 ] as const;
 

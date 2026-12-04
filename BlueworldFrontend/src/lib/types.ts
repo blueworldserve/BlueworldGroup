@@ -23,8 +23,6 @@ export interface HeroSlide {
 
 export type BusinessUnitSlug =
   | "vivon"
-  | "bluecrystal"
-  | "blow-right"
   | "bluefragrance"
   | "blueworld-cosmetics";
 

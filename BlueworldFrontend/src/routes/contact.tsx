@@ -18,7 +18,7 @@ export const Route = createFileRoute("/contact")({
       {
         name: "description",
         content:
-          "Reach Blueworld Cosmetics in Ikeja, Lagos for distribution, contract manufacturing, private label or general enquiries.",
+          "Contact Blueworld Cosmetics Limited at 9 Okija Street, Obadore, Alimosho, Lagos for distribution, private label, contract manufacturing, export or general enquiries.",
       },
       { property: "og:title", content: "Contact Us | Blueworld Cosmetics" },
       {
@@ -108,14 +108,16 @@ function ContactPage() {
               ))}
             </div>
 
-            <div className="mt-8 overflow-hidden rounded-2xl border border-border shadow-card">
-              <iframe
-                title="Blueworld Cosmetics head office location"
-                src={settings.mapEmbedUrl}
-                loading="lazy"
-                className="h-72 w-full border-0"
-              />
-            </div>
+            {settings.mapEmbedUrl ? (
+              <div className="mt-8 overflow-hidden rounded-2xl border border-border shadow-card">
+                <iframe
+                  title="Blueworld Cosmetics head office location"
+                  src={settings.mapEmbedUrl}
+                  loading="lazy"
+                  className="h-72 w-full border-0"
+                />
+              </div>
+            ) : null}
           </div>
 
           <div className="rounded-2xl border border-border bg-card p-8 shadow-card">

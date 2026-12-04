@@ -82,7 +82,7 @@ line up field-for-field:
 Key enums:
 
 ```ts
-type BusinessUnitSlug = "vivon" | "bluecrystal" | "blow-right" | "bluefragrance" | "blueworld-cosmetics";
+type BusinessUnitSlug = "vivon" | "bluefragrance" | "blueworld-cosmetics";
 type BusinessSubLineSlug = "face" | "body" | "children";
 type EmploymentType = "Full-time" | "Contract" | "Internship";
 type AdminRole = "admin" | "editor" | "viewer";

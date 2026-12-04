@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { AppLink } from "@/components/site/app-link";
@@ -6,14 +6,49 @@ import { CmsImage, EmptyBlock, LoadingBlock, Section } from "@/components/site/p
 import { useTeamMembers } from "@/hooks/use-cms";
 import { HeroFlag } from "@/components/site/hero-context";
 import { memberSlug } from "@/lib/team-slug";
+import { loadCmsState } from "@/lib/cms-ssr";
+import { SITE_NAME, breadcrumbJsonLd, jsonLd, leaderUrl, personJsonLd, shortText } from "@/lib/site-seo";
 
 export const Route = createFileRoute("/about/leadership/$slug")({
-  head: ({ params }) => ({
-    meta: [
-      { title: `${params.slug.replace(/-/g, " ")} | Blueworld Cosmetics` },
-      { name: "robots", content: "noindex, follow" },
-    ],
-  }),
+  loader: async ({ params }) => {
+    const cms = await loadCmsState();
+    if (!cms) return { member: null };
+    const found = cms.teamMembers.find((m) => memberSlug(m) === params.slug);
+    if (!found) throw notFound();
+    return { member: { id: found.id, name: found.name, slug: memberSlug(found), role: found.role, bio: found.bio, photo: found.photo } };
+  },
+  head: ({ loaderData, params }) => {
+    const member = loaderData?.member;
+    if (!member) {
+      // The API could not be reached while this page was built: do not let a half-empty page be indexed.
+      return { meta: [{ title: `${params.slug.replace(/-/g, " ")} | Blueworld Cosmetics` }, { name: "robots", content: "noindex, follow" }] };
+    }
+    const title = `${member.name}, ${member.role} | ${SITE_NAME}`;
+    const description = shortText(`${member.name} is the ${member.role} of ${SITE_NAME}. ${member.bio.split("\n\n")[0] ?? ""}`);
+    const image = /^https:\/\//.test(member.photo) ? member.photo : null;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "profile" },
+        { property: "og:url", content: leaderUrl(member) },
+        ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
+      ],
+      scripts: [
+        jsonLd(personJsonLd(member)),
+        jsonLd(
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "About us", path: "/about" },
+            { name: "Leadership", path: "/about/leadership" },
+            { name: member.name, path: `/about/leadership/${member.slug}` },
+          ]),
+        ),
+      ],
+    };
+  },
   component: LeaderProfilePage,
 });
 
@@ -55,7 +90,7 @@ function LeaderProfilePage() {
         >
           <div className="relative mx-auto mb-3 mr-3 w-full max-w-md lg:max-w-none">
             <div aria-hidden className="absolute inset-0 translate-x-3 translate-y-3 border border-accent" />
-            <CmsImage src={member.photo} alt={member.name} className="relative aspect-[4/5] w-full object-cover shadow-lift" eager />
+            <CmsImage src={member.photo} alt={`${member.name}, ${member.role} at Blueworld Cosmetics`} className="relative aspect-[4/5] w-full object-cover shadow-lift" eager />
           </div>
 
           <div className="mx-auto w-full max-w-xl text-center lg:mx-0 lg:text-left">

@@ -22,8 +22,8 @@ export function SiteFooter() {
             </span>
           </div>
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-primary-foreground/75">
-            A Nigerian cosmetics manufacturing house producing skincare, hygiene, haircare and
-            fragrance for households across Africa and Asia.
+            A Nigerian cosmetics manufacturing and marketing company in Lagos, creating beauty,
+            skincare, haircare and personal care products.
           </p>
           <p className="mt-6 text-xs font-bold uppercase tracking-[0.24em] text-accent">
             {settings.tagline}

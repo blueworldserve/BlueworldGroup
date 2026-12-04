@@ -1,8 +1,9 @@
 /**
- * Local placeholder/fallback dataset for every content region.
+ * Fallback content, used only when the FastAPI backend cannot be reached or a list is still empty.
  *
- * Used automatically whenever the FastAPI backend is unreachable. Copy here is
- * realistic (never lorem ipsum) so the site is presentable offline.
+ * Everything here is real, verified company information. Anything that is not confirmed yet
+ * (products, blog posts, job openings, hero slides, library images) is left EMPTY on purpose,
+ * so the website never shows, and search engines never index, invented content.
  */
 import type {
   BlogPost,
@@ -15,52 +16,18 @@ import type {
   TeamMember,
 } from "@/lib/types";
 
-export const HERO_SLIDES: HeroSlide[] = [
-  {
-    id: "slide-1",
-    image: "hero.beauty",
-    eyebrow: "Since 1998 · Lagos, Nigeria",
-    title: "Beauty formulated for African skin",
-    subtitle:
-      "Blueworld Cosmetics manufactures skincare, haircare and fragrance for millions of homes across Africa, Asia and beyond.",
-    ctaLabel: "Explore our brands",
-    ctaHref: "/business/vivon",
-    order: 1,
-  },
-  {
-    id: "slide-2",
-    image: "hero.factory",
-    eyebrow: "Manufacturing",
-    title: "Built in Nigeria. Held to global standard.",
-    subtitle:
-      "Two production lines, an in-house R&D laboratory and NAFDAC-certified quality control on every batch we ship.",
-    ctaLabel: "Inside our operations",
-    ctaHref: "/about/who-we-are",
-    order: 2,
-  },
-  {
-    id: "slide-3",
-    image: "hero.products",
-    eyebrow: "Our brands, one house",
-    title: "Vivon. BlueCrystal. Blow Right. BlueFragrance.",
-    subtitle:
-      "A multi-brand portfolio covering face, body, children, hygiene, hair and fine fragrance, from one manufacturing floor.",
-    ctaLabel: "See the portfolio",
-    ctaHref: "/business/blueworld-cosmetics",
-    order: 3,
-  },
-];
+export const HERO_SLIDES: HeroSlide[] = [];
 
 export const BUSINESS_UNITS: BusinessUnit[] = [
   {
     id: "bu-vivon",
     slug: "vivon",
     name: "Vivon",
-    tagline: "Everyday skincare, dermatologically considered",
+    tagline: "Beauty, Care and Confidence.",
     summary:
-      "Vivon is our flagship skincare brand: gentle, high-performing formulations for face, body and children, built around shea butter, glycerin and Nigerian botanical extracts.",
+      "Vivon is a skincare and personal care brand dedicated to making everyday beauty and skin nourishment accessible to everyone.",
     story:
-      "Vivon began in 2004 as a single lightweight body lotion sold in Onitsha market. Today it is the widest line in the Blueworld house, spanning three dedicated ranges.\n\nEvery Vivon formula is developed in our Ikeja laboratory and tested for tropical stability, a product that behaves in a 34°C Lagos afternoon is a product that behaves anywhere. We formulate without hydroquinone or mercury, and we publish a full ingredient deck on every carton.\n\nThe brand is built on three ranges: Vivon Face, Vivon Body and Vivon Children. Each has its own chemistry, its own testing protocol and its own audience.",
+      "Vivon offers a thoughtfully developed range of products designed to cleanse, moisturise, nourish and care for different skin needs, from facial skincare essentials to nourishing body lotions and gentle children's care.\n\nVivon brings together three dedicated ranges: Vivon Face, Vivon Body and Vivon Children.\n\nVivon – Beauty, Care and Confidence.",
     heroImage: "unit.vivon",
     accent: "orange",
     order: 1,
@@ -68,426 +35,148 @@ export const BUSINESS_UNITS: BusinessUnit[] = [
       {
         slug: "face",
         name: "Vivon Face",
-        tagline: "Clarity, tone and barrier repair",
-        description:
-          "Serums, cleansers and moisturisers formulated for melanin-rich skin, niacinamide for tone, licorice root for dark spots, and a non-comedogenic base that holds up in humidity.",
+        tagline: "Facial skincare essentials",
+        description: "Vivon Face is the facial skincare range from Vivon, designed to cleanse, moisturise and care for the skin.",
         heroImage: "vivon.face",
       },
       {
         slug: "body",
         name: "Vivon Body",
-        tagline: "Deep moisture that lasts the whole day",
-        description:
-          "Shea-rich lotions, cocoa butter creams and glycerin body washes. Fast-absorbing, never greasy, and packaged in family sizes for the Nigerian household.",
+        tagline: "Nourishing body care",
+        description: "Vivon Body is the body care range from Vivon, with nourishing body lotions for everyday skin care.",
         heroImage: "vivon.body",
       },
       {
         slug: "children",
         name: "Vivon Children",
-        tagline: "Gentle enough for the newest skin",
-        description:
-          "Fragrance-light, tear-free care for babies and children: nappy balm, hair-and-body wash, and a petroleum-jelly alternative with pediatric-dermatologist review.",
+        tagline: "Gentle children's care",
+        description: "Vivon Children is the gentle care range from Vivon, made for children's skin.",
         heroImage: "vivon.children",
       },
     ],
   },
   {
-    id: "bu-bluecrystal",
-    slug: "bluecrystal",
-    name: "BlueCrystal",
-    tagline: "Hygiene and antiseptic care for the whole family",
-    summary:
-      "BlueCrystal covers antiseptic liquids, medicated soaps and hand hygiene, the trusted blue bottle found in Nigerian bathrooms, clinics and schools.",
-    story:
-      "BlueCrystal was launched in 2011 in response to a simple gap: affordable, honestly-dosed antiseptic care manufactured locally instead of imported.\n\nThe range is anchored by our antiseptic liquid concentrate, produced under strict NAFDAC oversight, and extends into medicated bath soap, hand wash and surface care. Institutional volumes ship to hospitals, boarding schools and hospitality groups across the South-West.",
-    heroImage: "unit.bluecrystal",
-    accent: "blue",
-    order: 2,
-  },
-  {
-    id: "bu-blow-right",
-    slug: "blow-right",
-    name: "Blow Right",
-    tagline: "Hair that behaves, from wash day to weekend",
-    summary:
-      "Relaxers, styling creams, hair food and edge control built for African hair textures, salon-grade performance at market price.",
-    story:
-      "Blow Right is our haircare house, developed with salon professionals in Lagos and Aba. The range covers the full wash-day ritual: shampoo, conditioning treatment, no-lye relaxer, styling cream and finishing hair food.\n\nWe test every relaxer at three strength grades and publish processing times clearly on pack, because scalp safety is a formulation problem before it is a marketing one.",
-    heroImage: "unit.blowright",
-    accent: "orange",
-    order: 3,
-  },
-  {
     id: "bu-bluefragrance",
     slug: "bluefragrance",
-    name: "BlueFragrance",
-    tagline: "Fine fragrance, made on the continent",
+    name: "Blue Fragrance",
+    tagline: "Every Scent Tells a Story.",
     summary:
-      "Eau de parfum, body sprays and roll-ons composed in-house, warm, resinous, unmistakably West African accords.",
+      "Blue Fragrance is the fragrance division of Blueworld Cosmetics Limited, dedicated to bringing Elegance, Confidence, and Individuality to everyday living.",
     story:
-      "BlueFragrance is our newest division, founded in 2019 to prove that a competitive fine fragrance can be composed and filled in Nigeria.\n\nOur perfumers work with oud, frankincense, shea flower and citrus, blending in small batches before scaling. The line spans 50ml eau de parfum for the premium tier down to deodorant body sprays for everyday wear.",
+      "Through our collection of distinctive perfumes and refreshing body mists, we offer captivating scents for every personality and occasion. We believe every fragrance tells a story, creates memories, and leaves a lasting impression.\n\nBlue Fragrance – Every Scent Tells a Story.",
     heroImage: "unit.bluefragrance",
     accent: "blue",
-    order: 4,
+    order: 2,
   },
   {
     id: "bu-blueworld",
     slug: "blueworld-cosmetics",
     name: "Blueworld Cosmetics",
-    tagline: "The parent line, essentials for every home",
+    tagline: "God Is Our Strength.",
     summary:
-      "Our flagship house line: petroleum jelly, body lotions, glycerin, bath soaps and the value essentials that built the company.",
+      "Blueworld Cosmetics Limited is a Nigerian cosmetics manufacturing and marketing company driven by a passion for quality, innovation, and customer satisfaction.",
     story:
-      "Blueworld Cosmetics is where the company started, and it remains the volume backbone of the business. Petroleum jelly, glycerin, camphorated oil, bath soap and family body lotion, unglamorous products, made properly, at a price a Nigerian family can carry every month.\n\nThe line is also our contract-manufacturing showcase: many of the private-label products on West African shelves are filled on the same lines.",
+      "Built on the foundation of faith, hard work, and excellence, we are committed to creating and delivering beauty, skincare, haircare, and personal care products that meet everyday needs and inspire confidence.\n\nThrough our diverse product ranges and dedicated business units, we continue to expand our reach, embrace innovation and build lasting relationships with customers, distributors and partners.\n\nAt Blueworld Cosmetics, our vision is to redefine standards in the beauty and personal care industry through quality products, continuous improvement, and a commitment to excellence.\n\nOur guiding belief remains: God Is Our Strength.",
     heroImage: "unit.blueworld-cosmetics",
     accent: "blue",
-    order: 5,
+    order: 3,
   },
 ];
 
-export const PRODUCTS: Product[] = [
-  {
-    id: "p-1",
-    name: "Vivon Radiance Face Serum",
-    unit: "vivon",
-    subLine: "face",
-    category: "Face serum",
-    description:
-      "10% niacinamide with licorice root extract for even tone and visibly reduced dark spots. Lightweight, non-comedogenic.",
-    size: "30ml",
-    image: "vivon.face",
-    featured: true,
-  },
-  {
-    id: "p-2",
-    name: "Vivon Gentle Foaming Cleanser",
-    unit: "vivon",
-    subLine: "face",
-    category: "Cleanser",
-    description:
-      "A sulphate-free daily cleanser that lifts sunscreen and city dust without stripping the skin barrier.",
-    size: "150ml",
-    image: "vivon.face",
-    featured: false,
-  },
-  {
-    id: "p-3",
-    name: "Vivon Shea Deep Moisture Lotion",
-    unit: "vivon",
-    subLine: "body",
-    category: "Body lotion",
-    description:
-      "Unrefined Nigerian shea butter and glycerin in a fast-absorbing base. 24-hour moisture, family size.",
-    size: "500ml",
-    image: "vivon.body",
-    featured: true,
-  },
-  {
-    id: "p-4",
-    name: "Vivon Cocoa Butter Body Cream",
-    unit: "vivon",
-    subLine: "body",
-    category: "Body cream",
-    description: "A rich cocoa butter cream for very dry skin, knees, elbows and heels.",
-    size: "400g",
-    image: "vivon.body",
-    featured: false,
-  },
-  {
-    id: "p-5",
-    name: "Vivon Children Hair & Body Wash",
-    unit: "vivon",
-    subLine: "children",
-    category: "Children wash",
-    description: "Tear-free, fragrance-light 2-in-1 wash for babies and toddlers.",
-    size: "300ml",
-    image: "vivon.children",
-    featured: true,
-  },
-  {
-    id: "p-6",
-    name: "Vivon Children Nappy Balm",
-    unit: "vivon",
-    subLine: "children",
-    category: "Baby balm",
-    description: "Zinc oxide barrier balm reviewed by pediatric dermatologists.",
-    size: "100g",
-    image: "vivon.children",
-    featured: false,
-  },
-  {
-    id: "p-7",
-    name: "BlueCrystal Antiseptic Liquid",
-    unit: "bluecrystal",
-    category: "Antiseptic",
-    description:
-      "Concentrated antiseptic disinfectant for wounds, bathing and household surfaces. NAFDAC registered.",
-    size: "500ml",
-    image: "unit.bluecrystal",
-    featured: true,
-  },
-  {
-    id: "p-8",
-    name: "BlueCrystal Medicated Bath Soap",
-    unit: "bluecrystal",
-    category: "Medicated soap",
-    description: "Daily medicated soap for body odour control and blemish-prone skin.",
-    size: "80g",
-    image: "unit.bluecrystal",
-    featured: false,
-  },
-  {
-    id: "p-9",
-    name: "Blow Right No-Lye Relaxer Kit",
-    unit: "blow-right",
-    category: "Relaxer",
-    description:
-      "Conditioning no-lye relaxer in regular and super strength, with pre-treatment scalp protector.",
-    size: "Kit",
-    image: "unit.blowright",
-    featured: true,
-  },
-  {
-    id: "p-10",
-    name: "Blow Right Styling Cream",
-    unit: "blow-right",
-    category: "Styling",
-    description: "Medium-hold styling cream with castor oil for definition without flaking.",
-    size: "250g",
-    image: "unit.blowright",
-    featured: false,
-  },
-  {
-    id: "p-11",
-    name: "BlueFragrance Oud Noir EDP",
-    unit: "bluefragrance",
-    category: "Eau de parfum",
-    description: "Oud, frankincense and dried plum over a warm amber base. Composed in Lagos.",
-    size: "50ml",
-    image: "unit.bluefragrance",
-    featured: true,
-  },
-  {
-    id: "p-12",
-    name: "Blueworld Petroleum Jelly",
-    unit: "blueworld-cosmetics",
-    category: "Essentials",
-    description: "Triple-filtered petroleum jelly, the household staple, in four sizes.",
-    size: "250g",
-    image: "unit.blueworld-cosmetics",
-    featured: true,
-  },
-];
+export const PRODUCTS: Product[] = [];
 
 export const TEAM_MEMBERS: TeamMember[] = [
   {
     id: "t-1",
-    name: "Chukwuemeka Obi",
-    slug: "chukwuemeka-obi",
-    role: "Group Managing Director",
-    bio: "Founded Blueworld in 1998 with two mixing vessels in Ikeja. Twenty-eight years later he still signs off every new formulation brief.",
-    photo: "team.1",
+    name: "Ikenna Raphael Ekeagu",
+    slug: "ikenna-raphael-ekeagu",
+    role: "Founder & Managing Director",
+    bio: "Mr Ikenna Raphael Ekeagu provides executive leadership and strategic direction for Blueworld Cosmetics Limited. His leadership focuses on business development, organizational growth, operational excellence, and the company's long-term vision.\n\nWith experience in the cosmetics manufacturing industry, he plays an important role in guiding the company's business strategy, strengthening its market position, and driving its commitment to delivering quality and affordable products.",
+    photo: "",
     order: 1,
     isFeatured: true,
   },
   {
     id: "t-2",
-    name: "Amaka Eze",
-    slug: "amaka-eze",
-    role: "Executive Director, Brands",
-    bio: "Leads the Vivon, Blow Right and BlueFragrance brand teams. Previously ten years in FMCG marketing across West Africa.",
-    photo: "team.2",
+    name: "James Nwabuike",
+    slug: "james-nwabuike",
+    role: "General Manager",
+    bio: "Mr James Nwabuike serves as the General Manager of Blueworld Cosmetics Limited, overseeing the coordination of business operations and the implementation of the company's management objectives.\n\nHe plays an important role in ensuring effective departmental collaboration, operational efficiency, staff coordination and the achievement of organizational goals. His position supports the smooth running of the company's daily activities and its continued business growth.",
+    photo: "",
     order: 2,
     isFeatured: false,
   },
   {
     id: "t-3",
-    name: "Tunde Alabi",
-    slug: "tunde-alabi",
-    role: "Director of Manufacturing",
-    bio: "Runs both production lines and the export packing floor. Certified lead auditor for ISO 22716 cosmetic GMP.",
-    photo: "team.3",
+    name: "Ifeanyi Agwu",
+    slug: "ifeanyi-agwu",
+    role: "Administration Manager",
+    bio: "Mr Ifeanyi Agwu serves as the Administration Manager at Blueworld Cosmetics Limited, supporting the effective administration and coordination of the company's internal operations.\n\nHis responsibilities include administrative planning, office coordination, resource management, and supporting organizational policies and procedures. He contributes to maintaining an efficient working environment and ensuring that administrative activities align with the company's operational objectives.",
+    photo: "",
     order: 3,
     isFeatured: false,
   },
   {
     id: "t-4",
-    name: "Dr. Ngozi Adeyemi",
-    slug: "dr-ngozi-adeyemi",
-    role: "Head of Research & Development",
-    bio: "Cosmetic chemist. Holds the company's tropical-stability testing protocol and leads the in-house formulation laboratory.",
-    photo: "team.4",
+    name: "Godwin Johnson",
+    slug: "godwin-johnson",
+    role: "Human Resource Manager",
+    bio: "Godwin Johnson is the Human Resource Manager at Blueworld Cosmetics Limited, responsible for overseeing the company's human capital management, employee relations, recruitment, workforce development, and organizational administration.\n\nHe plays a vital role in fostering a productive, professional, and people-centered workplace by ensuring that HR policies, procedures, and practices align with the company's operational objectives and organizational values. His responsibilities include talent acquisition, employee engagement, performance management, staff welfare, workforce planning, and ensuring compliance with applicable employment regulations.\n\nThrough his leadership, he supports the development of a motivated and capable workforce, promotes effective communication across departments, and contributes to building a strong organizational culture that encourages accountability, teamwork, professionalism, and continuous growth.\n\nHis commitment to people management and organizational development helps strengthen Blueworld Cosmetics Limited's workforce and supports the company's pursuit of operational excellence and sustainable growth.",
+    photo: "",
     order: 4,
+    isFeatured: false,
+  },
+  {
+    id: "t-5",
+    name: "Nkili Augustine Eluwemuwo",
+    slug: "nkili-augustine-eluwemuwo",
+    role: "Group Accountant",
+    bio: "Mr Nkili Augustine Eluwemuwo serves as the Group Accountant at Blueworld Cosmetics Limited, contributing to the company's financial management, accounting operations and financial reporting.\n\nHis responsibilities include overseeing accounting records, financial documentation, transaction monitoring, financial reconciliation and supporting financial control processes. His role contributes to financial accountability, transparency and informed business decision-making.",
+    photo: "",
+    order: 5,
+    isFeatured: false,
+  },
+  {
+    id: "t-6",
+    name: "Donald Felix Itam",
+    slug: "donald-felix-itam",
+    role: "Head of Information Technology",
+    bio: "Mr Donald Felix leads the Information Technology function at Blueworld Cosmetics Limited, overseeing the company's IT infrastructure, systems and technology operations.\n\nHis responsibilities include supporting business applications, managing network infrastructure, maintaining IT equipment, strengthening information systems and providing technical support across departments. His role helps ensure that technology continues to support the company's productivity, security and operational efficiency.",
+    photo: "",
+    order: 6,
+    isFeatured: false,
+  },
+  {
+    id: "t-7",
+    name: "Odusanya Shakiru",
+    slug: "odusanya-shakiru",
+    role: "Production Manager",
+    bio: "Mr. Odusanya Shakiru is responsible for overseeing and coordinating the production operations of Blueworld Cosmetics Limited, ensuring that manufacturing activities are carried out efficiently, safely, and in accordance with established quality standards.\n\nHe plays a key role in production planning, resource allocation, workflow coordination, and workforce supervision, ensuring that production targets are achieved while maintaining operational efficiency and consistency across manufacturing processes.\n\nWith a strong focus on productivity, quality assurance, and continuous improvement, he works to optimise production processes, minimise operational challenges, manage resources effectively, and ensure the timely delivery of quality products.\n\nHis commitment to operational excellence contributes to Blueworld Cosmetics Limited's manufacturing capacity, product standards, and overall business objectives.",
+    photo: "",
+    order: 7,
     isFeatured: false,
   },
 ];
 
-export const BLOG_POSTS: BlogPost[] = [
-  {
-    id: "b-1",
-    slug: "formulating-for-melanin-rich-skin",
-    title: "Formulating for melanin-rich skin: what actually changes",
-    excerpt:
-      "Hyperpigmentation behaves differently on deeper skin tones. Our R&D lead explains how that reshapes an ingredient deck.",
-    body:
-      "Most global skincare formulations are validated on lighter skin phototypes. When the same formula meets melanin-rich skin, the failure mode is rarely irritation, it is pigment.\n\nPost-inflammatory hyperpigmentation means any aggressive actives risk leaving a mark that outlives the blemish it treated. So our Vivon Face range is built on tone-evening actives with a wide safety margin: niacinamide, licorice root, azelaic derivatives. We do not use hydroquinone or mercury in any product, at any concentration.\n\nThe second change is the base. A tropical climate plus sebum-rich skin means an occlusive-heavy emulsion will feel like a mask by midday. We test every face formula at 34°C and 80% relative humidity before it leaves the lab.\n\nThe third is disclosure. Every Vivon carton carries the full INCI list and the active percentage on the front of pack. Customers deserve to know what strength they bought.",
-    category: "Research & Development",
-    author: "Dr. Ngozi Adeyemi",
-    publishedAt: "2026-07-14",
-    coverImage: "blog.ingredients",
-    readingMinutes: 6,
-  },
-  {
-    id: "b-2",
-    slug: "blue-world-expands-export-to-east-africa",
-    title: "Blueworld expands export volumes into East Africa",
-    excerpt:
-      "Our first dedicated Nairobi distribution partnership takes the Vivon and BlueCrystal ranges into Kenyan retail at scale.",
-    body:
-      "This quarter we signed our first dedicated East African distribution partnership, taking Vivon Body and BlueCrystal antiseptic into Kenyan modern trade.\n\nExport is a logistics problem before it is a sales problem. Containerised cosmetics must survive weeks of heat cycling, so the Nairobi shipments run on our export-grade packing specification: heavier HDPE walls, induction sealing on every unit, and pallet-level batch traceability.\n\nKenya joins Nigeria, China and India on the list of markets our products reach. India and China remain primarily ingredient-sourcing and contract-fill relationships, but consumer volume there is growing.",
-    category: "Company News",
-    author: "Amaka Eze",
-    publishedAt: "2026-06-02",
-    coverImage: "blog.export",
-    readingMinutes: 4,
-  },
-  {
-    id: "b-3",
-    slug: "inside-our-quality-control-lab",
-    title: "Inside our quality control lab: every batch, every time",
-    excerpt:
-      "Viscosity, pH, microbial load and tropical stability. A walk through the eleven checks a batch clears before it ships.",
-    body:
-      "No batch leaves the Ikeja plant without a signed certificate of analysis. That certificate is the output of eleven separate checks.\n\nWe start at raw material intake: every drum of shea, glycerin and surfactant is sampled and identity-tested before it enters the store. In-process checks cover pH, viscosity, appearance and odour at three points in the mixing cycle.\n\nFinished goods go to accelerated stability, 40°C for twelve weeks, plus a freeze-thaw cycle, and to microbial challenge testing. Retained samples from every batch are kept for the full shelf life, so a complaint from a customer two years out can be traced to a physical sample on our shelf.\n\nIt is unglamorous work. It is also the entire reason a family trusts the same blue bottle for a decade.",
-    category: "Manufacturing",
-    author: "Tunde Alabi",
-    publishedAt: "2026-04-21",
-    coverImage: "blog.quality",
-    readingMinutes: 5,
-  },
-];
+export const BLOG_POSTS: BlogPost[] = [];
 
-export const BLOG_CATEGORIES = [
-  "All",
-  ...Array.from(new Set(BLOG_POSTS.map((p) => p.category))),
-];
+export const BLOG_CATEGORIES = ["All", "Company News", "Manufacturing", "Research & Development"];
 
-export const JOB_POSTINGS: JobPosting[] = [
-  {
-    id: "j-1",
-    slug: "cosmetic-formulation-chemist",
-    title: "Cosmetic Formulation Chemist",
-    department: "Research & Development",
-    location: "Ikeja, Lagos",
-    employmentType: "Full-time",
-    summary:
-      "Join our R&D laboratory developing emulsions and surfactant systems for the Vivon and Blow Right ranges.",
-    responsibilities: [
-      "Develop and optimise emulsions, cleansers and hair systems from brief to pilot batch",
-      "Run tropical stability and compatibility testing, and document outcomes",
-      "Support scale-up trials with the production team on both lines",
-      "Maintain formulation records and INCI documentation for regulatory filing",
-    ],
-    requirements: [
-      "B.Sc. or M.Sc. in Chemistry, Industrial Chemistry or Pharmacy",
-      "3+ years hands-on cosmetic or personal-care formulation experience",
-      "Working knowledge of NAFDAC cosmetic registration requirements",
-      "Meticulous laboratory documentation habits",
-    ],
-    postedAt: "2026-08-04",
-    closesAt: "2026-09-15",
-  },
-  {
-    id: "j-2",
-    slug: "regional-sales-manager-south-east",
-    title: "Regional Sales Manager | South East",
-    department: "Sales & Distribution",
-    location: "Onitsha, Anambra",
-    employmentType: "Full-time",
-    summary:
-      "Own distributor relationships and sell-out performance for the South East region across all five brands.",
-    responsibilities: [
-      "Manage and grow a portfolio of key distributors across five states",
-      "Deliver monthly volume and coverage targets by brand",
-      "Lead a field team of sales representatives and merchandisers",
-      "Report market intelligence on pricing and competitor activity",
-    ],
-    requirements: [
-      "5+ years FMCG field sales, at least 2 in a supervisory role",
-      "Proven distributor management track record in the South East",
-      "Comfortable with route-to-market analytics and reporting",
-      "Valid driver's licence and willingness to travel weekly",
-    ],
-    postedAt: "2026-07-28",
-    closesAt: "2026-09-01",
-  },
-  {
-    id: "j-3",
-    slug: "production-line-supervisor",
-    title: "Production Line Supervisor",
-    department: "Manufacturing",
-    location: "Ikeja, Lagos",
-    employmentType: "Full-time",
-    summary:
-      "Supervise a filling and packing shift, holding output, hygiene and safety standards on Line 2.",
-    responsibilities: [
-      "Run daily shift planning, manning and changeovers on Line 2",
-      "Enforce GMP, hygiene and safety protocols on the floor",
-      "Log downtime, yield and wastage, and drive corrective actions",
-      "Coordinate with QC on in-process checks and batch release",
-    ],
-    requirements: [
-      "HND/B.Sc. in Engineering, Sciences or a related field",
-      "3+ years supervising a filling or packing line in FMCG",
-      "Familiarity with ISO 22716 cosmetic GMP",
-      "Strong people-management instincts under shift pressure",
-    ],
-    postedAt: "2026-07-11",
-    closesAt: null,
-  },
-  {
-    id: "j-4",
-    slug: "digital-brand-executive",
-    title: "Digital Brand Executive",
-    department: "Marketing",
-    location: "Victoria Island, Lagos (Hybrid)",
-    employmentType: "Full-time",
-    summary:
-      "Run always-on social and content for Vivon and BlueFragrance, working with creators across Nigeria.",
-    responsibilities: [
-      "Plan and publish the monthly content calendar for two brands",
-      "Brief and manage creator partnerships and shoots",
-      "Report on reach, engagement and conversion by channel",
-      "Own community response quality and turnaround time",
-    ],
-    requirements: [
-      "2+ years managing brand social accounts, beauty preferred",
-      "Comfortable writing short-form copy in Nigerian English register",
-      "Hands-on with Meta and TikTok ad managers",
-      "Portfolio of campaigns you personally shipped",
-    ],
-    postedAt: "2026-08-12",
-    closesAt: "2026-09-20",
-  },
-];
+export const JOB_POSTINGS: JobPosting[] = [];
 
 export const SITE_SETTINGS: SiteSettings = {
   companyName: "Blueworld Cosmetics Limited",
   tagline: "God Is Our Strength",
   foundedYear: "2014",
-  staffCount: "500+",
-  addressLines: ["24 Oba Akran Avenue", "Ikeja Industrial Estate", "Lagos, Nigeria"],
-  phones: ["+234 803 000 0000", "+234 701 000 0000"],
-  emails: ["hello@blueworldcosmetics.org", "careers@blueworldcosmetics.org"],
-  officeHours: ["Monday – Friday: 8:00 – 17:00", "Saturday: 9:00 – 14:00", "Sunday: Closed"],
-  mapEmbedUrl:
-    "https://www.openstreetmap.org/export/embed.html?bbox=3.32%2C6.58%2C3.39%2C6.63&layer=mapnik",
-  socials: [
-    { label: "Instagram", href: "https://instagram.com" },
-    { label: "Facebook", href: "https://facebook.com" },
-    { label: "LinkedIn", href: "https://linkedin.com" },
-    { label: "X", href: "https://x.com" },
-  ],
+  // Staff count is not confirmed yet, so it is left blank (the home page hides a blank stat).
+  staffCount: "",
+  addressLines: ["9 Okija Street, Obadore, Alimosho, Lagos State, Nigeria"],
+  phones: ["07012365575"],
+  emails: ["sales@blueworldcosmetics.ng"],
+  officeHours: ["Monday – Friday: 8:00 AM – 6:00 PM", "Saturday: Closed", "Sunday: Closed"],
+  mapEmbedUrl: "",
+  // Real social profile links are set in the CMS settings. None are invented here.
+  socials: [],
   footerColumns: [
     {
       title: "Company",
@@ -502,9 +191,7 @@ export const SITE_SETTINGS: SiteSettings = {
       title: "Our Brands",
       links: [
         { label: "Vivon", href: "/business/vivon" },
-        { label: "BlueCrystal", href: "/business/bluecrystal" },
-        { label: "Blow Right", href: "/business/blow-right" },
-        { label: "BlueFragrance", href: "/business/bluefragrance" },
+        { label: "Blue Fragrance", href: "/business/bluefragrance" },
         { label: "Blueworld Cosmetics", href: "/business/blueworld-cosmetics" },
       ],
     },
@@ -513,57 +200,9 @@ export const SITE_SETTINGS: SiteSettings = {
       links: [
         { label: "Blog", href: "/blog" },
         { label: "Contact", href: "/contact" },
-        { label: "Admin", href: "/admin/login" },
       ],
     },
   ],
 };
 
-export const MEDIA_LIBRARY: MediaAsset[] = [
-  {
-    id: "m-1",
-    filename: "hero-beauty.jpg",
-    url: "hero.beauty",
-    localPath: "src/assets/hero-beauty.jpg",
-    width: 1920,
-    height: 1080,
-    usedOn: "Homepage hero, slide 1",
-  },
-  {
-    id: "m-2",
-    filename: "hero-factory.jpg",
-    url: "hero.factory",
-    localPath: "src/assets/hero-factory.jpg",
-    width: 1920,
-    height: 1080,
-    usedOn: "Homepage hero, slide 2",
-  },
-  {
-    id: "m-3",
-    filename: "hero-products.jpg",
-    url: "hero.products",
-    localPath: "src/assets/hero-products.jpg",
-    width: 1920,
-    height: 1080,
-    usedOn: "Homepage hero, slide 3",
-  },
-  {
-    id: "m-4",
-    filename: "unit-vivon.jpg",
-    url: "unit.vivon",
-    localPath: "src/assets/unit-vivon.jpg",
-    width: 1600,
-    height: 1100,
-    usedOn: "Vivon business unit hero",
-  },
-  {
-    id: "m-5",
-    filename: "about-story.jpg",
-    url: "about.story",
-    localPath: "src/assets/about-story.jpg",
-    width: 1600,
-    height: 1100,
-    usedOn: "About Us, company story",
-  },
-];
-
+export const MEDIA_LIBRARY: MediaAsset[] = [];

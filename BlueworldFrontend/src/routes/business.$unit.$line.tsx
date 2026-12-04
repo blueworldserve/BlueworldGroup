@@ -2,19 +2,22 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { EmptyBlock, PageHero, Section, SectionHeading } from "@/components/site/primitives";
 import { ProductBrowser } from "@/components/site/product-browser";
 import { useBusinessUnits, useProducts } from "@/hooks/use-cms";
-import { BUSINESS_UNITS } from "@/data/placeholder-content";
+import { loadCmsState } from "@/lib/cms-ssr";
+import { absoluteUrl } from "@/lib/site-seo";
 
 export const Route = createFileRoute("/business/$unit/$line")({
-  loader: ({ params }) => {
-    const unit = BUSINESS_UNITS.find((u) => u.slug === params.unit);
+  loader: async ({ params }) => {
+    const cms = await loadCmsState();
+    if (!cms) return null;
+    const unit = cms.businessUnits.find((u) => u.slug === params.unit);
     const line = unit?.subLines?.find((l) => l.slug === params.line);
     if (!unit || !line) throw notFound();
-    return { unitName: unit.name, name: line.name, tagline: line.tagline, description: line.description };
+    return { path: `/business/${unit.slug}/${line.slug}`, unitName: unit.name, name: line.name, tagline: line.tagline, description: line.description };
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [{ title: "Range not found | Blueworld Cosmetics" }, { name: "robots", content: "noindex" }],
+        meta: [{ title: "Our Brands | Blueworld Cosmetics" }, { name: "robots", content: "noindex" }],
       };
     }
     const title = `${loaderData.name} | Blueworld Cosmetics`;
@@ -24,6 +27,7 @@ export const Route = createFileRoute("/business/$unit/$line")({
         { name: "description", content: loaderData.description.slice(0, 155) },
         { property: "og:title", content: title },
         { property: "og:description", content: loaderData.tagline },
+        { property: "og:url", content: absoluteUrl(loaderData.path) },
       ],
     };
   },

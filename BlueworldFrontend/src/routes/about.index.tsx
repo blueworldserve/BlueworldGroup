@@ -12,12 +12,12 @@ export const Route = createFileRoute("/about/")({
       {
         name: "description",
         content:
-          "Founded in Lagos in 1998, Blueworld Cosmetics manufactures five personal-care brands sold across Africa and beyond.",
+          "Founded in 2014, Blueworld Cosmetics Limited is a Nigerian cosmetics manufacturing and marketing company based in Lagos.",
       },
       { property: "og:title", content: "About Blueworld Cosmetics" },
       {
         property: "og:description",
-        content: "A Nigerian manufacturing house built on formulation discipline and local sourcing.",
+        content: "A Nigerian cosmetics company built on faith, hard work and excellence. God Is Our Strength.",
       },
     ],
   }),
@@ -31,8 +31,8 @@ function AboutPage() {
       <CmsPageHero
         slug="about"
         eyebrow="About us"
-        title="A cosmetics house built in Lagos, for the world"
-        description="10 years of formulating, filling and shipping personal care from Nigeria - with the same rule on day one and today: make it properly or do not ship it."
+        title="A Nigerian cosmetics company built on faith, hard work and excellence"
+        description="Blueworld Cosmetics Limited was founded in 2014 and is based in Lagos, Nigeria. God Is Our Strength."
         image="about.story"
       />
 
@@ -41,34 +41,35 @@ function AboutPage() {
           <div className="overflow-hidden rounded-3xl shadow-lift">
             <CmsImage
               src="about.story"
-              alt="Blueworld R&D laboratory in Ikeja"
+              alt="Blueworld Cosmetics Limited"
               className="aspect-[4/3] w-full object-cover"
             />
           </div>
           <div>
             <SectionHeading
               eyebrow="Our story"
-              title="From two mixing vessels to five brands"
-              description="Blueworld Cosmetics started in 2014 in a rented unit in obadore, Igando with two mixing vessels, a hand-filling bench and one product: a glycerin body lotion."
+              title="Built on faith, hard work and excellence"
+              description="Blueworld Cosmetics Limited is a Nigerian cosmetics manufacturing and marketing company driven by a passion for quality, innovation, and customer satisfaction."
             />
             <div className="mt-6 space-y-5 text-base leading-relaxed text-muted-foreground">
               <p>
-                What grew from there was not a single hero product but a house of brands, each
-                answering a different need on a Nigerian shelf: Vivon for skincare, BlueCrystal for
-                hygiene, BlueFragrance for scent, BlowRight for in-house plastic production and the Blueworld line for
-                everyday essentials.
+                We are committed to creating and delivering beauty, skincare, haircare, and personal
+                care products that meet everyday needs and inspire confidence. Through our diverse
+                product ranges and dedicated business units, including Vivon and Blue Fragrance, we
+                continue to expand our reach, embrace innovation and build lasting relationships with
+                customers, distributors and partners.
               </p>
               <p>
-                Today we operate multiple production lines, an in-house R&amp;D laboratory and a quality
-                control unit that clears every batch against eleven separate checks. We source shea
-                and palm derivatives locally wherever the specification allows, and we publish full
-                ingredient decks on pack.
+                Our vision is to be among the globally accepted, most sought-after, user and
+                eco-friendly, quality and affordable cosmetics products manufacturing company in
+                Nigeria. Our guiding belief remains: God Is Our Strength.
               </p>
             </div>
           </div>
         </div>
       </Section>
 
+      {markers.length > 0 && (
       <Section tone="muted">
         <div className="grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]">
           <div>
@@ -91,6 +92,7 @@ function AboutPage() {
           </div>
         </div>
       </Section>
+      )}
 
       <Section>
         <SectionHeading eyebrow="Go deeper" title="Explore the company" align="center" />

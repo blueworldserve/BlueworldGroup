@@ -1,16 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { loadCmsPage } from "@/lib/cms-ssr";
 import { CmsPageView } from "@/components/site/cms-page";
 import { usePage } from "@/hooks/use-cms";
 import { LoadingBlock, ErrorBlock, Section } from "@/components/site/primitives";
 
 export const Route = createFileRoute("/about/vision-mission")({
-  head: () => ({
+  loader: async ({ context }) => ({ page: await loadCmsPage("about/vision-mission", context.queryClient) }),
+  head: ({ loaderData }) => ({
     meta: [
       { title: "Vision & Mission | Blueworld Cosmetics" },
       {
         name: "description",
         content:
-          "Our vision, mission and the five values that govern how Blueworld Cosmetics formulates, manufactures and trades.",
+          loaderData?.page?.metaDescription ||
+          "The vision, mission and six core values of Blueworld Cosmetics Limited: quality, safety, innovation, teamwork, participation and honesty.",
       },
       { property: "og:title", content: "Vision & Mission | Blueworld Cosmetics" },
       {
@@ -23,7 +26,8 @@ export const Route = createFileRoute("/about/vision-mission")({
 });
 
 function VisionMissionPage() {
-  const { data: page, isLoading, isError } = usePage("about/vision-mission");
+  const { page: initialPage } = Route.useLoaderData();
+  const { data: page, isLoading, isError } = usePage("about/vision-mission", initialPage);
 
   if (isLoading) {
     return (

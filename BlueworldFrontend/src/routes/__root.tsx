@@ -21,6 +21,17 @@ import { usePrefetchSite } from "../hooks/use-prefetch";
 
 import { HeroProvider, useHasHero } from "../components/site/hero-context";
 import { cn } from "../lib/utils";
+import { loadBootstrap } from "../lib/cms-ssr";
+import { seedCms, stateFromBundle } from "../lib/cms-store";
+import {
+  SITE_NAME,
+  SITE_URL,
+  COMPANY_DESCRIPTION,
+  canonicalFor,
+  jsonLd,
+  organizationJsonLd,
+  websiteJsonLd,
+} from "../lib/site-seo";
 
 function NotFoundComponent() {
   return (
@@ -114,29 +125,44 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
-const SITE_URL = (import.meta.env["VITE_SITE_URL"] as string | undefined) ?? "https://blueworldcosmetics.ng";
 const OG_IMAGE = `${SITE_URL}/blueworld.png`;
 
 
 
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-    head: () => ({
+  // The server fetches the public content once per page request and puts it in the HTML, so crawlers
+  // (and visitors on slow phones) get the real text immediately. The CMS area never needs it.
+  loader: async ({ location }) => {
+    if (location.pathname.startsWith("/admin")) return { cms: null as Record<string, unknown> | null };
+    return { cms: await loadBootstrap() };
+  },
+  staleTime: 5 * 60_000,
+  head: ({ loaderData, matches }) => {
+    // The page being shown is the last (deepest) match, not the root.
+    const path = matches[matches.length - 1]?.pathname ?? "/";
+    const isAdminPath = path.startsWith("/admin");
+    const canonical = canonicalFor(path);
+    const cms = stateFromBundle(loaderData?.cms ?? null);
+    const org = cms ? organizationJsonLd(cms.settings, cms.teamMembers) : null;
+    return {
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" },
-      { title: "Blueworld Cosmetics | Nigerian Cosmetics Manufacturer" },
+      { title: "Blueworld Cosmetics Limited | Nigerian Cosmetics Manufacturer, Lagos" },
       {
         name: "description",
-        content:
-          "Blueworld Cosmetics manufactures skincare, hygiene, haircare and fragrance brands in Lagos, Nigeria for markets across Africa and Asia.",
+        content: `${COMPANY_DESCRIPTION} God Is Our Strength.`,
       },
-      { name: "author", content: "Blueworld Cosmetics Limited" },
+      { name: "author", content: SITE_NAME },
+      ...(isAdminPath ? [{ name: "robots", content: "noindex, nofollow" }] : []),
       { property: "og:site_name", content: "Blueworld Cosmetics" },
-      { property: "og:title", content: "Blueworld Cosmetics" },
+      { property: "og:locale", content: "en_NG" },
+      { property: "og:url", content: canonical },
+      { property: "og:title", content: "Blueworld Cosmetics Limited" },
       {
         property: "og:description",
-        content: "A Nigerian multi-brand cosmetics manufacturing house. God Is Our Strength.",
+        content: "A Nigerian cosmetics manufacturing and marketing company in Lagos. God Is Our Strength.",
       },
       { property: "og:type", content: "website" },
       { property: "og:image", content: OG_IMAGE },
@@ -144,14 +170,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:image:height", content: "256" },
       { property: "og:image:alt", content: "Blueworld Cosmetics logo" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:title", content: "Blueworld Cosmetics" },
+      { name: "twitter:title", content: "Blueworld Cosmetics Limited" },
       {
         name: "twitter:description",
-        content: "A Nigerian multi-brand cosmetics manufacturing house. God Is Our Strength.",
+        content: "A Nigerian cosmetics manufacturing and marketing company in Lagos. God Is Our Strength.",
       },
       { name: "twitter:image", content: OG_IMAGE },
     ],
     links: [
+      { rel: "canonical", href: canonical },
       {
         rel: "stylesheet",
         href: appCss,
@@ -167,9 +194,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap",
       },
     ],
-  }),
-
-
+    scripts: isAdminPath ? [] : [jsonLd(websiteJsonLd()), ...(org ? [jsonLd(org)] : [])],
+    };
+  },
 
   shellComponent: RootShell,
   component: RootComponent,
@@ -194,6 +221,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // Must happen before the pages render, so the server HTML and the browser's first render match.
+  seedCms(Route.useLoaderData().cms);
   const isAdmin = useRouterState({ select: (s) => s.location.pathname.startsWith("/admin") });
   useAnalytics();
   usePrefetchSite(!isAdmin);

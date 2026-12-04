@@ -26,8 +26,6 @@ const CTA_DESTINATIONS = [
   "/about/vision-mission",
   "/about/leadership",
   "/business/vivon",
-  "/business/bluecrystal",
-  "/business/blow-right",
   "/business/bluefragrance",
   "/business/blueworld-cosmetics",
   "/career",

@@ -1,4 +1,7 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -40,7 +43,17 @@ logger = logging.getLogger("startup")
 
 # Interactive API docs list every admin endpoint, so they're OFF unless you set ENABLE_DOCS=true.
 _docs_on = os.getenv("ENABLE_DOCS", "").lower() == "true"
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Startup: migrations, superuser seed, analytics writer, scheduler (run off the event loop, as before).
+    await run_in_threadpool(run_startup_tasks)
+    yield
+    # Shutdown: flush pending analytics.
+    await run_in_threadpool(save_pending_analytics)
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Blueworld Cosmetics API",
     docs_url="/docs" if _docs_on else None,
     redoc_url="/redoc" if _docs_on else None,
@@ -132,7 +145,6 @@ app.include_router(make_admin_crud_router("jobs", JobPosting, JobPostingOut, Job
 app.include_router(make_admin_crud_router("country-showcases", CountryShowcase, CountryShowcaseOut, CountryShowcaseCreate))
 app.include_router(make_admin_crud_router("company-apps", CompanyApp, CompanyAppOut, CompanyAppCreate))
 
-@app.on_event("startup")
 def run_startup_tasks():
     # 1. Run migrations, safe to call every boot; alembic no-ops if already at head
     try:
@@ -171,7 +183,6 @@ def run_startup_tasks():
         logger.exception("Scheduler failed to start")
 
 
-@app.on_event("shutdown")
 def save_pending_analytics():
     event_buffer.stop()
 

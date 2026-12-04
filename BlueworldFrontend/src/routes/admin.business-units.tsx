@@ -24,7 +24,7 @@ const fields: CatalogField<BusinessUnit>[] = [
     name: "slug",
     label: "Which brand is this?",
     type: "select",
-    options: ["vivon", "bluecrystal", "blow-right", "bluefragrance", "blueworld-cosmetics"],
+    options: ["vivon", "bluefragrance", "blueworld-cosmetics"],
     help: "This is fixed to one of the five brands, it controls which page on the website this content appears on.",
   },
   { name: "name", label: "Brand Name (as shown on the page)" },

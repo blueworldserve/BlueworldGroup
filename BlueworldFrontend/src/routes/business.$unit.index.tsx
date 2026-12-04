@@ -15,18 +15,21 @@ import { resolveImage } from "@/data/images";
 import { RichParagraphs, splitParagraphs, stripMarkup } from "@/components/site/rich-text";
 import type { Product } from "@/lib/types";
 import { useBusinessUnits, useProducts } from "@/hooks/use-cms";
-import { BUSINESS_UNITS } from "@/data/placeholder-content";
+import { loadCmsState } from "@/lib/cms-ssr";
+import { absoluteUrl } from "@/lib/site-seo";
 
 export const Route = createFileRoute("/business/$unit/")({
-  loader: ({ params }) => {
-    const unit = BUSINESS_UNITS.find((u) => u.slug === params.unit);
+  loader: async ({ params }) => {
+    const cms = await loadCmsState();
+    if (!cms) return null;
+    const unit = cms.businessUnits.find((u) => u.slug === params.unit);
     if (!unit) throw notFound();
-    return { name: unit.name, tagline: unit.tagline, summary: unit.summary };
+    return { slug: unit.slug as string, name: unit.name, tagline: unit.tagline, summary: unit.summary };
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [{ title: "Brand not found | Blueworld Cosmetics" }, { name: "robots", content: "noindex" }],
+        meta: [{ title: "Our Brands | Blueworld Cosmetics" }, { name: "robots", content: "noindex" }],
       };
     }
     const title = `${loaderData.name} | Blueworld Cosmetics`;
@@ -36,6 +39,7 @@ export const Route = createFileRoute("/business/$unit/")({
         { name: "description", content: stripMarkup(loaderData.summary).slice(0, 155) },
         { property: "og:title", content: title },
         { property: "og:description", content: stripMarkup(loaderData.tagline) },
+        { property: "og:url", content: absoluteUrl(`/business/${loaderData.slug}`) },
       ],
     };
   },

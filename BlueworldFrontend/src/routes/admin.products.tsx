@@ -53,8 +53,6 @@ const PRODUCT_CATEGORIES = [
 
 const UNITS = [
   { value: "vivon", label: "Vivon" },
-  { value: "bluecrystal", label: "Blue Crystal" },
-  { value: "blow-right", label: "Blow Right" },
   { value: "bluefragrance", label: "Blue Fragrance" },
   { value: "blueworld-cosmetics", label: "Blueworld Cosmetics" },
 ] as const;

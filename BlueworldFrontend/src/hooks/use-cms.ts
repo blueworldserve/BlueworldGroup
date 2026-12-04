@@ -84,8 +84,10 @@ export function useGlobeSettings() {
 }
 
 /** One CMS page (about, leadership, ...). Kept for 5 minutes, so going back to a page it already loaded is instant. */
-export function usePage(slug: string) {
+export function usePage(slug: string, initial?: CmsPage | null) {
   return useQuery({
+    // Content the server already put in the page: shown at once, no loading state, no flash.
+    ...(initial ? { initialData: initial, initialDataUpdatedAt: Date.now() } : {}),
     queryKey: ["cms", "page", slug],
     queryFn: () => apiFetch<CmsPage>(`${ENDPOINTS.pages}/${slug}`),
     staleTime: 5 * 60_000,

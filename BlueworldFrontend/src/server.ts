@@ -7,25 +7,55 @@ type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
 };
 
-// Origin of the FastAPI backend. In dev it is plain http, which `https:` alone does not cover.
-const API_ORIGIN = (import.meta.env["VITE_API_BASE_URL"] as string | undefined) ?? "http://localhost:8000";
+// Origin of the FastAPI backend (scheme + host + port only). In dev it is plain http, which `https:` alone does not cover.
+const API_ORIGIN = (() => {
+  const raw = (import.meta.env["VITE_API_BASE_URL"] as string | undefined) ?? "http://localhost:8000";
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return raw;
+  }
+})();
 
-// Sent with every page. The API sets its own headers; this covers the website itself, which had none.
+// The content security policy, enforced on every page. Each line says where one kind of resource may come from;
+// anything else is refused by the browser, so an injected <script src>, a stray iframe, or a fetch() to a stranger's
+// server is blocked even if an attacker finds a way to put HTML on a page.
+//
+// 'unsafe-inline' stays on script-src for one reason: the server writes small inline scripts into every page
+// (the page data and the search-engine structured data), and the CDN keeps the page for 5 minutes. A per-visit
+// nonce would be cached and reused, and the inline text changes with every page, so hashes cannot work either.
+// Everything else below is strict.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  // Pictures and video are allowed from any https address because the CMS lets editors paste image and video links.
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' blob: https:",
+  // YouTube/Instagram videos, Google/OpenStreetMap maps, and the CMS resume preview (blob: or the API).
+  `frame-src 'self' blob: ${API_ORIGIN} https://www.youtube.com https://www.youtube-nocookie.com https://www.instagram.com https://www.google.com https://maps.google.com https://www.openstreetmap.org`,
+  // Data requests may only go to this site and the API.
+  `connect-src 'self' ${API_ORIGIN}`,
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
+
+// Sent with every page. The API sets its own headers; this covers the website itself.
 const SECURITY_HEADERS: Record<string, string> = {
   "x-content-type-options": "nosniff",
   "x-frame-options": "SAMEORIGIN",
   "referrer-policy": "strict-origin-when-cross-origin",
   "permissions-policy": "camera=(), microphone=(), geolocation=()",
   "strict-transport-security": "max-age=15552000",
-  // Enforced now: blocks injected plugins, a swapped <base> tag, form hijacking, framing by other sites,
-  // and any script loaded from a website other than our own.
-  "content-security-policy": "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline'",
-  // Report-only: nothing is blocked, but the console lists anything that WOULD be. When quiet, rename to content-security-policy.
-  "content-security-policy-report-only":
-    `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://www.instagram.com; connect-src 'self' https: ${API_ORIGIN}; object-src 'none'; base-uri 'self'; frame-ancestors 'self'`,
+  "content-security-policy": CSP,
 };
 
-// Every visitor gets the same page shell (the content loads in the browser afterwards), so a CDN may keep the
+// Public pages are the same for every visitor and already contain the CMS content, so a CDN may keep the
 // rendered HTML for 5 minutes and rebuild it quietly in the background. The server then renders a page once
 // per few minutes, not once per visitor. The CMS (/admin) is never kept.
 function cacheHeader(request: Request, response: Response): string | null {
